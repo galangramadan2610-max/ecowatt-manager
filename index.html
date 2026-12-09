@@ -1,983 +1,901 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="id">
 <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>EcoWatt Manager - Smart Energy Management System</title>
-    <meta name="google-site-verification" content="ObuYByQSDuOWgwUWpDdIRgycFMtDdYQXRI42TVf5wPc" />
-    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
-    <style>
-        :root {
-            --navy-950: #060b19;
-            --navy-900: #0a1226;
-            --navy-800: #0f1b38;
-            --navy-700: #16264c;
-            --neon-green: #00ff88;
-            --neon-green-dim: rgba(0, 255, 136, 0.14);
-            --electric-blue: #00b8ff;
-            --electric-blue-dim: rgba(0, 184, 255, 0.15);
-            --text-main: #f1f5f9;
-            --text-muted: #94a3b8;
-            --warn: #fbbf24;
-            --danger: #f43f5e;
-            --border: rgba(0, 184, 255, 0.22);
-            --radius: 14px;
-        }
-
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-            font-family: "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-        }
-
-        body {
-            background: radial-gradient(circle at top left, #10234a 0%, var(--navy-950) 52%, #050914 100%);
-            color: var(--text-main);
-            min-height: 100vh;
-        }
-
-        .app-shell {
-            display: flex;
-            min-height: 100vh;
-        }
-
-        .sidebar {
-            width: 255px;
-            background: rgba(10, 18, 38, 0.96);
-            border-right: 1px solid var(--border);
-            padding: 20px 14px;
-            display: flex;
-            flex-direction: column;
-            justify-content: space-between;
-            position: sticky;
-            top: 0;
-            height: 100vh;
-            z-index: 40;
-            transition: transform 0.25s ease;
-        }
-
-        .brand {
-            padding: 6px 10px 18px;
-            border-bottom: 1px solid var(--border);
-            margin-bottom: 14px;
-        }
-
-        .brand-badge {
-            display: inline-block;
-            font-size: 0.68rem;
-            font-weight: 700;
-            letter-spacing: 1px;
-            color: var(--navy-950);
-            background: linear-gradient(90deg, var(--neon-green), var(--electric-blue));
-            padding: 2px 8px;
-            border-radius: 999px;
-            margin-bottom: 6px;
-        }
-
-        .brand h1 {
-            font-size: 1.15rem;
-            letter-spacing: 0.5px;
-            background: linear-gradient(90deg, #ffffff, var(--electric-blue));
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-        }
-
-        .brand p {
-            font-size: 0.76rem;
-            color: var(--text-muted);
-            margin-top: 2px;
-        }
-
-        .nav-list {
-            display: flex;
-            flex-direction: column;
-            gap: 6px;
-        }
-
-        .nav-item {
-            width: 100%;
-            text-align: left;
-            background: transparent;
-            color: var(--text-muted);
-            border: 1px solid transparent;
-            padding: 11px 13px;
-            border-radius: 10px;
-            cursor: pointer;
-            font-size: 0.88rem;
-            font-weight: 600;
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            transition: all 0.18s ease;
-        }
-
-            .nav-item:hover {
-                background: var(--navy-800);
-                color: var(--text-main);
-                border-color: rgba(0, 184, 255, 0.2);
-            }
-
-            .nav-item.active {
-                background: linear-gradient(90deg, var(--neon-green-dim), var(--electric-blue-dim));
-                color: var(--neon-green);
-                border-color: rgba(0, 255, 136, 0.45);
-                box-shadow: 0 0 18px rgba(0, 255, 136, 0.12);
-            }
-
-        .nav-num {
-            font-size: 0.75rem;
-            color: var(--electric-blue);
-            font-weight: 700;
-        }
-
-        .sidebar-footer {
-            border-top: 1px solid var(--border);
-            padding-top: 12px;
-            font-size: 0.78rem;
-            color: var(--text-muted);
-        }
-
-            .sidebar-footer strong {
-                color: var(--neon-green);
-                display: block;
-                margin-top: 2px;
-            }
-
-        .main-area {
-            flex: 1;
-            min-width: 0;
-            padding: 20px 24px 42px;
-        }
-
-        .topbar {
-            background: rgba(15, 27, 56, 0.85);
-            border: 1px solid var(--border);
-            border-radius: var(--radius);
-            padding: 14px 18px;
-            margin-bottom: 20px;
-            display: flex;
-            flex-wrap: wrap;
-            gap: 12px;
-            align-items: center;
-            justify-content: space-between;
-            backdrop-filter: blur(8px);
-        }
-
-        .topbar-left {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            flex-wrap: wrap;
-        }
-
-        .menu-toggle {
-            display: none;
-            background: var(--navy-700);
-            color: var(--electric-blue);
-            border: 1px solid var(--border);
-            padding: 8px 11px;
-            border-radius: 8px;
-            cursor: pointer;
-            font-weight: 700;
-        }
-
-        .page-heading {
-            font-size: 1.2rem;
-            font-weight: 700;
-            color: #ffffff;
-        }
-
-        .page-sub {
-            font-size: 0.8rem;
-            color: var(--electric-blue);
-        }
-
-        .profile-controls {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 8px;
-            align-items: center;
-        }
-
-        input, select, button {
-            border-radius: 9px;
-            font-size: 0.86rem;
-            padding: 8px 11px;
-        }
-
-        input, select {
-            background: var(--navy-950);
-            color: var(--text-main);
-            border: 1px solid rgba(0, 184, 255, 0.28);
-            outline: none;
-        }
-
-            input:focus, select:focus {
-                border-color: var(--neon-green);
-                box-shadow: 0 0 0 2px rgba(0, 255, 136, 0.14);
-            }
-
-        .btn {
-            cursor: pointer;
-            font-weight: 700;
-            border: none;
-            transition: transform 0.14s ease, opacity 0.14s ease;
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-        }
-
-            .btn:hover {
-                transform: translateY(-1px);
-            }
-
-        .btn-neon {
-            background: linear-gradient(90deg, var(--neon-green), #34d399);
-            color: var(--navy-950);
-        }
-
-        .btn-blue {
-            background: linear-gradient(90deg, var(--electric-blue), #38bdf8);
-            color: var(--navy-950);
-        }
-
-        .btn-warn {
-            background: var(--warn);
-            color: var(--navy-950);
-        }
-
-        .btn-ghost {
-            background: var(--navy-700);
-            color: var(--text-main);
-            border: 1px solid var(--border);
-        }
-
-        .btn-danger {
-            background: var(--danger);
-            color: #ffffff;
-        }
-
-        .section {
-            display: none;
-        }
-
-            .section.active {
-                display: block;
-                animation: fadeIn 0.2s ease;
-            }
-
-        @keyframes fadeIn {
-            from {
-                opacity: 0;
-                transform: translateY(4px);
-            }
-
-            to {
-                opacity: 1;
-                transform: translateY(0);
-            }
-        }
-
-        .kpi-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
-            gap: 14px;
-            margin-bottom: 18px;
-        }
-
-        .kpi-card {
-            background: linear-gradient(160deg, rgba(22, 38, 76, 0.85), rgba(10, 18, 38, 0.95));
-            border: 1px solid var(--border);
-            border-radius: var(--radius);
-            padding: 15px;
-            position: relative;
-            overflow: hidden;
-        }
-
-            .kpi-card::after {
-                content: "";
-                position: absolute;
-                top: 0;
-                left: 0;
-                right: 0;
-                height: 3px;
-                background: linear-gradient(90deg, var(--neon-green), var(--electric-blue));
-            }
-
-        .kpi-label {
-            font-size: 0.74rem;
-            color: var(--text-muted);
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-        }
-
-        .kpi-val {
-            font-size: 1.35rem;
-            font-weight: 800;
-            color: #ffffff;
-            margin-top: 6px;
-        }
-
-            .kpi-val.neon {
-                color: var(--neon-green);
-            }
-
-            .kpi-val.blue {
-                color: var(--electric-blue);
-            }
-
-            .kpi-val.warn {
-                color: var(--warn);
-            }
-
-        .panel {
-            background: rgba(15, 27, 56, 0.82);
-            border: 1px solid var(--border);
-            border-radius: var(--radius);
-            padding: 18px;
-            margin-bottom: 18px;
-        }
-
-        .panel-title {
-            font-size: 1rem;
-            font-weight: 700;
-            color: var(--electric-blue);
-            margin-bottom: 14px;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            flex-wrap: wrap;
-            gap: 8px;
-        }
-
-        .grid-2 {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-            gap: 16px;
-            margin-bottom: 18px;
-        }
-
-        .chart-box {
-            background: rgba(10, 18, 38, 0.9);
-            border: 1px solid var(--border);
-            border-radius: 12px;
-            padding: 14px;
-            height: 310px;
-            display: flex;
-            flex-direction: column;
-        }
-
-            .chart-box canvas {
-                background: #060b19 !important;
-                border-radius: 8px;
-                width: 100% !important;
-                height: 235px !important;
-                max-height: 235px !important;
-            }
-
-        .form-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
-            gap: 12px;
-            margin-bottom: 14px;
-        }
-
-        .field {
-            display: flex;
-            flex-direction: column;
-            gap: 5px;
-        }
-
-            .field label {
-                font-size: 0.78rem;
-                color: var(--text-muted);
-            }
-
-        .toolbar {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 10px;
-            align-items: center;
-            margin-bottom: 12px;
-        }
-
-        .table-wrap {
-            overflow-x: auto;
-            border: 1px solid var(--border);
-            border-radius: 12px;
-        }
-
-        table {
-            width: 100%;
-            border-collapse: collapse;
-            min-width: 760px;
-            font-size: 0.86rem;
-        }
-
-        th, td {
-            padding: 10px 12px;
-            text-align: left;
-            border-bottom: 1px solid rgba(148, 163, 184, 0.12);
-        }
-
-        th {
-            background: var(--navy-950);
-            color: var(--electric-blue);
-            font-weight: 700;
-            font-size: 0.78rem;
-            text-transform: uppercase;
-        }
-
-        tr:hover td {
-            background: rgba(0, 184, 255, 0.05);
-        }
-
-        .pill {
-            display: inline-block;
-            padding: 3px 9px;
-            border-radius: 999px;
-            font-size: 0.74rem;
-            font-weight: 700;
-        }
-
-        .pill-ok {
-            background: var(--neon-green-dim);
-            color: var(--neon-green);
-        }
-
-        .pill-zero {
-            background: rgba(251, 191, 36, 0.16);
-            color: var(--warn);
-        }
-
-        .pill-sched {
-            background: var(--electric-blue-dim);
-            color: var(--electric-blue);
-        }
-
-        .pill-alert {
-            background: rgba(244, 63, 94, 0.18);
-            color: #fda4af;
-        }
-
-        .list-feed {
-            list-style: none;
-            display: flex;
-            flex-direction: column;
-            gap: 8px;
-            font-size: 0.88rem;
-        }
-
-            .list-feed li {
-                background: rgba(10, 18, 38, 0.85);
-                border: 1px solid rgba(0, 184, 255, 0.14);
-                padding: 9px 12px;
-                border-radius: 9px;
-                color: var(--text-muted);
-            }
-
-        .preview-box {
-            background: rgba(6, 11, 25, 0.92);
-            border: 1px dashed var(--electric-blue);
-            border-radius: 12px;
-            padding: 14px;
-            margin-bottom: 14px;
-            display: none;
-        }
-
-            .preview-box.show {
-                display: block;
-            }
-
-        .toast {
-            position: fixed;
-            bottom: 18px;
-            right: 18px;
-            background: var(--navy-800);
-            color: var(--neon-green);
-            border: 1px solid var(--neon-green);
-            padding: 11px 16px;
-            border-radius: 10px;
-            font-size: 0.86rem;
-            font-weight: 600;
-            opacity: 0;
-            pointer-events: none;
-            transform: translateY(8px);
-            transition: all 0.2s ease;
-            z-index: 999;
-        }
-
-            .toast.show {
-                opacity: 1;
-                transform: translateY(0);
-            }
-
-        @media print {
-            .sidebar, .topbar, .toolbar, .btn, .toast {
-                display: none !important;
-            }
-
-            .main-area {
-                padding: 0;
-            }
-
-            body {
-                background: #ffffff;
-                color: #000000;
-            }
-
-            .panel, .kpi-card, .chart-box {
-                background: #ffffff;
-                color: #000000;
-                border: 1px solid #cbd5e1;
-            }
-        }
-
-        @media (max-width: 860px) {
-            .menu-toggle {
-                display: inline-block;
-            }
-
-            .sidebar {
-                position: fixed;
-                left: 0;
-                transform: translateX(-100%);
-            }
-
-                .sidebar.open {
-                    transform: translateX(0);
-                }
-
-            .main-area {
-                padding: 16px 14px 36px;
-            }
-        }
-    </style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EcoWatt Manager - Smart Energy Management System</title>
+  <meta name="description" content="EcoWatt Manager - Sistem manajemen energi cerdas untuk monitoring konsumsi daya perangkat, jadwal pemeliharaan, simulasi penghematan EcoVolt, dan laporan energi." />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <style>
+    :root {
+      --navy-950: #060b19;
+      --navy-900: #0a1226;
+      --navy-800: #0f1b38;
+      --navy-700: #16264c;
+      --neon-green: #00ff88;
+      --neon-green-dim: rgba(0, 255, 136, 0.14);
+      --electric-blue: #00b8ff;
+      --electric-blue-dim: rgba(0, 184, 255, 0.15);
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+      --warn: #fbbf24;
+      --danger: #f43f5e;
+      --border: rgba(0, 184, 255, 0.22);
+      --radius: 14px;
+    }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+    body {
+      background: radial-gradient(circle at top left, #10234a 0%, var(--navy-950) 52%, #050914 100%);
+      color: var(--text-main);
+      min-height: 100vh;
+    }
+    .app-shell {
+      display: flex;
+      min-height: 100vh;
+    }
+    .sidebar {
+      width: 255px;
+      background: rgba(10, 18, 38, 0.96);
+      border-right: 1px solid var(--border);
+      padding: 20px 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      z-index: 40;
+      transition: transform 0.25s ease;
+    }
+    .brand {
+      padding: 6px 10px 18px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 14px;
+    }
+    .brand-badge {
+      display: inline-block;
+      font-size: 0.68rem;
+      font-weight: 700;
+      letter-spacing: 1px;
+      color: var(--navy-950);
+      background: linear-gradient(90deg, var(--neon-green), var(--electric-blue));
+      padding: 2px 8px;
+      border-radius: 999px;
+      margin-bottom: 6px;
+    }
+    .brand h1 {
+      font-size: 1.15rem;
+      letter-spacing: 0.5px;
+      background: linear-gradient(90deg, #ffffff, var(--electric-blue));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .brand p {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+    .nav-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .nav-item {
+      width: 100%;
+      text-align: left;
+      background: transparent;
+      color: var(--text-muted);
+      border: 1px solid transparent;
+      padding: 11px 13px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 0.88rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      transition: all 0.18s ease;
+    }
+    .nav-item:hover {
+      background: var(--navy-800);
+      color: var(--text-main);
+      border-color: rgba(0, 184, 255, 0.2);
+    }
+    .nav-item.active {
+      background: linear-gradient(90deg, var(--neon-green-dim), var(--electric-blue-dim));
+      color: var(--neon-green);
+      border-color: rgba(0, 255, 136, 0.45);
+      box-shadow: 0 0 18px rgba(0, 255, 136, 0.12);
+    }
+    .nav-num {
+      font-size: 0.75rem;
+      color: var(--electric-blue);
+      font-weight: 700;
+    }
+    .sidebar-footer {
+      border-top: 1px solid var(--border);
+      padding-top: 12px;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+    .sidebar-footer strong {
+      color: var(--neon-green);
+      display: block;
+      margin-top: 2px;
+    }
+    .main-area {
+      flex: 1;
+      min-width: 0;
+      padding: 20px 24px 42px;
+    }
+    .topbar {
+      background: rgba(15, 27, 56, 0.85);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 18px;
+      margin-bottom: 20px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      justify-content: space-between;
+      backdrop-filter: blur(8px);
+    }
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .menu-toggle {
+      display: none;
+      background: var(--navy-700);
+      color: var(--electric-blue);
+      border: 1px solid var(--border);
+      padding: 8px 11px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 700;
+    }
+    .page-heading {
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: #ffffff;
+    }
+    .page-sub {
+      font-size: 0.8rem;
+      color: var(--electric-blue);
+    }
+    .profile-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+    input, select, button {
+      border-radius: 9px;
+      font-size: 0.86rem;
+      padding: 8px 11px;
+    }
+    input, select {
+      background: var(--navy-950);
+      color: var(--text-main);
+      border: 1px solid rgba(0, 184, 255, 0.28);
+      outline: none;
+    }
+    input:focus, select:focus {
+      border-color: var(--neon-green);
+      box-shadow: 0 0 0 2px rgba(0, 255, 136, 0.14);
+    }
+    .btn {
+      cursor: pointer;
+      font-weight: 700;
+      border: none;
+      transition: transform 0.14s ease, opacity 0.14s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .btn:hover {
+      transform: translateY(-1px);
+    }
+    .btn-neon {
+      background: linear-gradient(90deg, var(--neon-green), #34d399);
+      color: var(--navy-950);
+    }
+    .btn-blue {
+      background: linear-gradient(90deg, var(--electric-blue), #38bdf8);
+      color: var(--navy-950);
+    }
+    .btn-warn {
+      background: var(--warn);
+      color: var(--navy-950);
+    }
+    .btn-ghost {
+      background: var(--navy-700);
+      color: var(--text-main);
+      border: 1px solid var(--border);
+    }
+    .btn-danger {
+      background: var(--danger);
+      color: #ffffff;
+    }
+    .section {
+      display: none;
+    }
+    .section.active {
+      display: block;
+      animation: fadeIn 0.2s ease;
+    }
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(4px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+    .kpi-card {
+      background: linear-gradient(160deg, rgba(22, 38, 76, 0.85), rgba(10, 18, 38, 0.95));
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 15px;
+      position: relative;
+      overflow: hidden;
+    }
+    .kpi-card::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, var(--neon-green), var(--electric-blue));
+    }
+    .kpi-label {
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .kpi-val {
+      font-size: 1.35rem;
+      font-weight: 800;
+      color: #ffffff;
+      margin-top: 6px;
+    }
+    .kpi-val.neon {
+      color: var(--neon-green);
+    }
+    .kpi-val.blue {
+      color: var(--electric-blue);
+    }
+    .kpi-val.warn {
+      color: var(--warn);
+    }
+    .panel {
+      background: rgba(15, 27, 56, 0.82);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      margin-bottom: 18px;
+    }
+    .panel-title {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--electric-blue);
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+    .chart-box {
+      background: rgba(10, 18, 38, 0.9);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      height: 310px;
+      display: flex;
+      flex-direction: column;
+    }
+    .chart-box canvas {
+      background: #060b19 !important;
+      border-radius: 8px;
+      width: 100% !important;
+      height: 235px !important;
+      max-height: 235px !important;
+    }
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .field label {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 760px;
+      font-size: 0.86rem;
+    }
+    th, td {
+      padding: 10px 12px;
+      text-align: left;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.12);
+    }
+    th {
+      background: var(--navy-950);
+      color: var(--electric-blue);
+      font-weight: 700;
+      font-size: 0.78rem;
+      text-transform: uppercase;
+    }
+    tr:hover td {
+      background: rgba(0, 184, 255, 0.05);
+    }
+    .pill {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 700;
+    }
+    .pill-ok {
+      background: var(--neon-green-dim);
+      color: var(--neon-green);
+    }
+    .pill-zero {
+      background: rgba(251, 191, 36, 0.16);
+      color: var(--warn);
+    }
+    .pill-sched {
+      background: var(--electric-blue-dim);
+      color: var(--electric-blue);
+    }
+    .pill-alert {
+      background: rgba(244, 63, 94, 0.18);
+      color: #fda4af;
+    }
+    .list-feed {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-size: 0.88rem;
+    }
+    .list-feed li {
+      background: rgba(10, 18, 38, 0.85);
+      border: 1px solid rgba(0, 184, 255, 0.14);
+      padding: 9px 12px;
+      border-radius: 9px;
+      color: var(--text-muted);
+    }
+    .preview-box {
+      background: rgba(6, 11, 25, 0.92);
+      border: 1px dashed var(--electric-blue);
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 14px;
+      display: none;
+    }
+    .preview-box.show {
+      display: block;
+    }
+    .toast {
+      position: fixed;
+      bottom: 18px;
+      right: 18px;
+      background: var(--navy-800);
+      color: var(--neon-green);
+      border: 1px solid var(--neon-green);
+      padding: 11px 16px;
+      border-radius: 10px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(8px);
+      transition: all 0.2s ease;
+      z-index: 999;
+    }
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    @media print {
+      .sidebar, .topbar, .toolbar, .btn, .toast {
+        display: none !important;
+      }
+      .main-area {
+        padding: 0;
+      }
+      body {
+        background: #ffffff;
+        color: #000000;
+      }
+      .panel, .kpi-card, .chart-box {
+        background: #ffffff;
+        color: #000000;
+        border: 1px solid #cbd5e1;
+      }
+    }
+    @media (max-width: 860px) {
+      .menu-toggle {
+        display: inline-block;
+      }
+      .sidebar {
+        position: fixed;
+        left: 0;
+        transform: translateX(-100%);
+      }
+      .sidebar.open {
+        transform: translateX(0);
+      }
+      .main-area {
+        padding: 16px 14px 36px;
+      }
+    }
+  </style>
 </head>
 <body>
-    <div class="app-shell">
-        <!-- SIDEBAR -->
-        <aside id="sidebar" class="sidebar">
-            <div>
-                <div class="brand">
-                    <span class="brand-badge">SMART ENERGY SYSTEM</span>
-                    <h1>ECOWATT MANAGER</h1>
-                    <p>WattWise • ElektroCare • EcoVolt</p>
-                </div>
-
-                <nav class="nav-list">
-                    <button class="nav-item active" data-section="dashboard" onclick="navigateTo('dashboard')">
-                        <span class="nav-num">01</span> Dashboard
-                    </button>
-                    <button class="nav-item" data-section="wattwise" onclick="navigateTo('wattwise')">
-                        <span class="nav-num">02</span> WattWise
-                    </button>
-                    <button class="nav-item" data-section="elektrocare" onclick="navigateTo('elektrocare')">
-                        <span class="nav-num">03</span> ElektroCare
-                    </button>
-                    <button class="nav-item" data-section="ecovolt" onclick="navigateTo('ecovolt')">
-                        <span class="nav-num">04</span> EcoVolt
-                    </button>
-                    <button class="nav-item" data-section="reports" onclick="navigateTo('reports')">
-                        <span class="nav-num">05</span> Reports
-                    </button>
-                    <button class="nav-item" data-section="settings" onclick="navigateTo('settings')">
-                        <span class="nav-num">06</span> Settings
-                    </button>
-                </nav>
-            </div>
-
-            <div class="sidebar-footer">
-                Profil Aktif: <strong id="sidebarProfile">0</strong>
-                <span style="display:block; margin-top:6px;">Made by: Galang & Aufa</span>
-            </div>
-        </aside>
-
-        <!-- MAIN CONTENT -->
-        <div class="main-area">
-            <header class="topbar">
-                <div class="topbar-left">
-                    <button type="button" class="menu-toggle" onclick="toggleSidebar()">☰ Menu</button>
-                    <div>
-                        <div id="pageTitle" class="page-heading">Dashboard Overview</div>
-                        <div class="page-sub">Default Semua Parameter: 0 • Data Terpisah per Pengguna</div>
-                    </div>
-                </div>
-
-                <div class="profile-controls">
-                    <select id="profileSelect" onchange="switchProfile(this.value)" title="Pilih Profil Pengguna"></select>
-                    <input id="newProfileInput" type="text" placeholder="Profil baru (mis. galang)" style="width:165px;" />
-                    <button type="button" class="btn btn-blue" onclick="createOrSwitchProfile()">Gunakan</button>
-                </div>
-            </header>
-
-            <!-- 01. DASHBOARD -->
-            <section id="dashboard" class="section active">
-                <div class="kpi-grid">
-                    <div class="kpi-card">
-                        <div class="kpi-label">Total Perangkat Terdaftar</div>
-                        <div id="kpiDevices" class="kpi-val blue">0</div>
-                    </div>
-                    <div class="kpi-card">
-                        <div class="kpi-label">Total Konsumsi Harian</div>
-                        <div id="kpiDailyKwh" class="kpi-val">0.00 kWh/hr</div>
-                    </div>
-                    <div class="kpi-card">
-                        <div class="kpi-label">Total Konsumsi Bulanan</div>
-                        <div id="kpiMonthlyKwh" class="kpi-val neon">0.00 kWh/bln</div>
-                    </div>
-                    <div class="kpi-card">
-                        <div class="kpi-label">Estimasi Biaya Listrik / Bln</div>
-                        <div id="kpiCost" class="kpi-val warn">Rp 0</div>
-                    </div>
-                    <div class="kpi-card">
-                        <div class="kpi-label">Potensi Penghematan (EcoVolt)</div>
-                        <div id="kpiSavings" class="kpi-val neon">0.00 kWh</div>
-                    </div>
-                    <div class="kpi-card">
-                        <div class="kpi-label">Perangkat Konsumsi Tertinggi</div>
-                        <div id="kpiTopDevice" class="kpi-val blue">0</div>
-                    </div>
-                </div>
-
-                <div class="grid-2">
-                    <div class="chart-box">
-                        <div class="panel-title"><span>Grafik Konsumsi Bulanan per Perangkat (kWh)</span></div>
-                        <canvas id="chartDeviceBar"></canvas>
-                    </div>
-                    <div class="chart-box">
-                        <div class="panel-title"><span>Proyeksi Harian vs Bulanan & Target (kWh)</span></div>
-                        <canvas id="chartPeriodTarget"></canvas>
-                    </div>
-                </div>
-
-                <div class="grid-2">
-                    <div class="panel">
-                        <div class="panel-title"><span>Jadwal Maintenance Terdekat & Ringkasan Sistem</span></div>
-                        <ul id="dashMaintList" class="list-feed"></ul>
-                    </div>
-                    <div class="panel">
-                        <div class="panel-title"><span>Notifikasi Perangkat & Pemeliharaan</span></div>
-                        <ul id="dashNotifList" class="list-feed"></ul>
-                    </div>
-                </div>
-            </section>
-
-            <!-- 02. WATTWISE -->
-            <section id="wattwise" class="section">
-                <div class="panel">
-                    <div class="panel-title">
-                        <span>WattWise — Device Management & Energy Calculator</span>
-                        <span id="wattTargetInfo" style="font-size:0.82rem; color:var(--neon-green);">Target: 0 kWh (Pencapaian: 0%)</span>
-                    </div>
-
-                    <form class="form-grid" onsubmit="handleDeviceSubmit(event)">
-                        <div class="field">
-                            <label for="devNama">Nama Perangkat (default 0)</label>
-                            <input id="devNama" type="text" value="0" />
-                        </div>
-                        <div class="field">
-                            <label for="devKategori">Kategori (default 0)</label>
-                            <input id="devKategori" type="text" value="0" />
-                        </div>
-                        <div class="field">
-                            <label for="devUnit">Jumlah Unit / n (default 0)</label>
-                            <input id="devUnit" type="number" min="0" step="1" value="0" />
-                        </div>
-                        <div class="field">
-                            <label for="devDaya">Daya / P (Watt, default 0)</label>
-                            <input id="devDaya" type="number" min="0" step="0.1" value="0" />
-                        </div>
-                        <div class="field">
-                            <label for="devJam">Durasi / t (Jam/Hari, 0–24, default 0)</label>
-                            <input id="devJam" type="number" min="0" max="24" step="0.1" value="0" />
-                        </div>
-                        <div class="field" style="justify-content:flex-end;">
-                            <button type="submit" id="devSubmitBtn" class="btn btn-neon">+ Simpan Perangkat</button>
-                        </div>
-                    </form>
-
-                    <div class="toolbar">
-                        <input id="searchDevice" type="text" placeholder="Cari nama perangkat..." oninput="renderAll()" style="width:190px;" />
-                        <select id="filterCategory" onchange="renderAll()">
-                            <option value="ALL">Semua Kategori</option>
-                        </select>
-                        <button type="button" class="btn btn-ghost" onclick="cancelEditDevice()">Batal Edit</button>
-                        <label class="btn btn-blue" style="cursor:pointer;">
-                            Preview Import CSV / Excel
-                            <input type="file" accept=".csv,.xlsx,.xls" onchange="previewSpreadsheet(event)" style="display:none;" />
-                        </label>
-                    </div>
-
-                    <!-- Preview Import -->
-                    <div id="importPreviewBox" class="preview-box">
-                        <div class="panel-title">
-                            <span>Preview Import Data (<span id="previewCount">0</span> baris valid)</span>
-                            <div style="display:flex; gap:8px;">
-                                <button type="button" class="btn btn-neon" onclick="confirmImportRows()">Simpan ke WattWise</button>
-                                <button type="button" class="btn btn-ghost" onclick="clearPreview()">Batal</button>
-                            </div>
-                        </div>
-                        <div id="previewSummary" style="font-size:0.84rem; color:var(--text-muted); margin-bottom:8px;"></div>
-                        <div class="table-wrap">
-                            <table>
-                                <thead>
-                                    <tr>
-                                        <th>Nama</th>
-                                        <th>Kategori</th>
-                                        <th>Unit</th>
-                                        <th>Daya (W)</th>
-                                        <th>Jam/Hari</th>
-                                    </tr>
-                                </thead>
-                                <tbody id="previewTableBody"></tbody>
-                            </table>
-                        </div>
-                    </div>
-
-                    <div class="table-wrap">
-                        <table>
-                            <thead>
-                                <tr>
-                                    <th>ID</th>
-                                    <th>Nama</th>
-                                    <th>Kategori</th>
-                                    <th>Unit (n)</th>
-                                    <th>Daya (W)</th>
-                                    <th>Jam/Hr (t)</th>
-                                    <th>P_total (W)</th>
-                                    <th>E_hari (kWh)</th>
-                                    <th>E_bulan (kWh)</th>
-                                    <th>Biaya/Bln</th>
-                                    <th>Aksi</th>
-                                </tr>
-                            </thead>
-                            <tbody id="deviceTableBody"></tbody>
-                        </table>
-                    </div>
-                </div>
-            </section>
-
-            <!-- 03. ELEKTROCARE -->
-            <section id="elektrocare" class="section">
-                <div class="panel">
-                    <div class="panel-title"><span>ElektroCare — Tambah Jadwal & Riwayat Pemeliharaan</span></div>
-                    <form class="form-grid" onsubmit="addMaintenanceSchedule(event)">
-                        <div class="field">
-                            <label for="maintDeviceSelect">Pilih Perangkat</label>
-                            <select id="maintDeviceSelect"></select>
-                        </div>
-                        <div class="field">
-                            <label for="maintJenis">Jenis Pemeliharaan (default 0)</label>
-                            <input id="maintJenis" type="text" value="0" />
-                        </div>
-                        <div class="field">
-                            <label for="maintBiaya">Biaya Maintenance (Rp, default 0)</label>
-                            <input id="maintBiaya" type="number" min="0" step="100" value="0" />
-                        </div>
-                        <div class="field">
-                            <label for="maintLast">Tanggal Terakhir (default 0)</label>
-                            <input id="maintLast" type="text" value="0" placeholder="0 atau YYYY-MM-DD" />
-                        </div>
-                        <div class="field">
-                            <label for="maintNext">Tanggal Berikutnya (default 0)</label>
-                            <input id="maintNext" type="text" value="0" placeholder="0 atau YYYY-MM-DD" />
-                        </div>
-                        <div class="field">
-                            <label for="maintStatus">Status Maintenance</label>
-                            <select id="maintStatus">
-                                <option value="0">0</option>
-                                <option value="Scheduled">Scheduled</option>
-                                <option value="Due Soon">Due Soon</option>
-                                <option value="Overdue">Overdue</option>
-                                <option value="Completed">Completed</option>
-                            </select>
-                        </div>
-                        <div class="field" style="justify-content:flex-end;">
-                            <button type="submit" class="btn btn-neon">+ Tambah Jadwal</button>
-                        </div>
-                    </form>
-
-                    <div class="table-wrap">
-                        <table>
-                            <thead>
-                                <tr>
-                                    <th>ID Jadwal</th>
-                                    <th>ID Alat</th>
-                                    <th>Nama Alat</th>
-                                    <th>Jenis</th>
-                                    <th>Biaya (Rp)</th>
-                                    <th>Tgl Terakhir</th>
-                                    <th>Tgl Berikutnya</th>
-                                    <th>Status</th>
-                                    <th>Aksi</th>
-                                </tr>
-                            </thead>
-                            <tbody id="maintTableBody"></tbody>
-                        </table>
-                    </div>
-                </div>
-            </section>
-
-            <!-- 04. ECOVOLT -->
-            <section id="ecovolt" class="section">
-                <div class="panel">
-                    <div class="panel-title"><span>EcoVolt — Simulasi Penghematan & Optimasi Energi</span></div>
-                    <div class="form-grid">
-                        <div class="field">
-                            <label for="simReduksiJam">Pengurangan Waktu Penggunaan (%)</label>
-                            <input id="simReduksiJam" type="number" min="0" max="100" step="0.5" value="0" oninput="renderEcoVolt()" />
-                        </div>
-                        <div class="field">
-                            <label for="simPenggantianDaya">Pengurangan Daya / Efisiensi Alat (%)</label>
-                            <input id="simPenggantianDaya" type="number" min="0" max="100" step="0.5" value="0" oninput="renderEcoVolt()" />
-                        </div>
-                    </div>
-
-                    <div class="table-wrap" style="margin-bottom:16px;">
-                        <table>
-                            <thead>
-                                <tr>
-                                    <th>Parameter</th>
-                                    <th>Sebelum Optimasi</th>
-                                    <th>Sesudah Simulasi</th>
-                                    <th>Selisih / Penghematan</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                <tr>
-                                    <td>Konsumsi Energi Bulanan</td>
-                                    <td id="simTblBeforeKwh">0.00 kWh</td>
-                                    <td id="simTblAfterKwh">0.00 kWh</td>
-                                    <td id="simTblSavedKwh">0.00 kWh (0.0%)</td>
-                                </tr>
-                                <tr>
-                                    <td>Estimasi Biaya Listrik / Bulan</td>
-                                    <td id="simTblBeforeCost">Rp 0</td>
-                                    <td id="simTblAfterCost">Rp 0</td>
-                                    <td id="simTblSavedCost">Rp 0</td>
-                                </tr>
-                                <tr>
-                                    <td>Estimasi Emisi Karbon (CO₂)</td>
-                                    <td id="simTblBeforeCo2">0.00 kg</td>
-                                    <td id="simTblAfterCo2">0.00 kg</td>
-                                    <td id="simTblSavedCo2">0.00 kg</td>
-                                </tr>
-                            </tbody>
-                        </table>
-                    </div>
-
-                    <div class="panel" style="margin-bottom:0; background:rgba(10,18,38,0.85);">
-                        <div class="panel-title"><span>Rekomendasi Penghematan Berdasarkan Data Perangkat</span></div>
-                        <ul id="ecoRecommendations" class="list-feed"></ul>
-                    </div>
-                </div>
-            </section>
-
-            <!-- 05. REPORTS -->
-            <section id="reports" class="section">
-                <div class="panel">
-                    <div class="panel-title">
-                        <span>Reports — Laporan Konsumsi, Biaya, Maintenance & Optimasi</span>
-                        <select id="reportPeriod" onchange="renderReports()">
-                            <option value="bulanan">Periode: Bulanan (30 Hari)</option>
-                            <option value="harian">Periode: Harian (1 Hari)</option>
-                        </select>
-                    </div>
-
-                    <div class="toolbar">
-                        <button type="button" class="btn btn-neon" onclick="exportCSV('peralatan')">Export Peralatan (CSV)</button>
-                        <button type="button" class="btn btn-blue" onclick="exportCSV('pemeliharaan')">Export Maintenance (CSV)</button>
-                        <button type="button" class="btn btn-warn" onclick="exportExcel()">Export Excel (.xlsx)</button>
-                        <button type="button" class="btn btn-ghost" onclick="window.print()">Export / Cetak PDF</button>
-                    </div>
-
-                    <div class="kpi-grid">
-                        <div class="kpi-card">
-                            <div class="kpi-label">Laporan Konsumsi Energi</div>
-                            <div id="repEnergyVal" class="kpi-val neon">0.00 kWh</div>
-                        </div>
-                        <div class="kpi-card">
-                            <div class="kpi-label">Laporan Biaya Listrik</div>
-                            <div id="repCostVal" class="kpi-val warn">Rp 0</div>
-                        </div>
-                        <div class="kpi-card">
-                            <div class="kpi-label">Total Biaya Maintenance</div>
-                            <div id="repMaintCostVal" class="kpi-val blue">Rp 0</div>
-                        </div>
-                        <div class="kpi-card">
-                            <div class="kpi-label">Hasil Optimasi EcoVolt</div>
-                            <div id="repOptVal" class="kpi-val neon">0.00 kWh</div>
-                        </div>
-                    </div>
-
-                    <div class="table-wrap">
-                        <table>
-                            <thead>
-                                <tr>
-                                    <th>ID</th>
-                                    <th>Perangkat</th>
-                                    <th>Kategori</th>
-                                    <th>Energi Periode (kWh)</th>
-                                    <th>Biaya Periode (Rp)</th>
-                                    <th>Emisi CO₂ (kg)</th>
-                                </tr>
-                            </thead>
-                            <tbody id="reportTableBody"></tbody>
-                        </table>
-                    </div>
-                </div>
-            </section>
-
-            <!-- 06. SETTINGS -->
-            <section id="settings" class="section">
-                <div class="panel">
-                    <div class="panel-title"><span>Settings — Pengaturan Tarif, Target, Emisi & Data (Default = 0)</span></div>
-                    <form class="form-grid" onsubmit="saveSettings(event)">
-                        <div class="field">
-                            <label for="setTarif">Tarif Listrik per kWh (Rp, default 0)</label>
-                            <input id="setTarif" type="number" min="0" step="0.01" value="0" />
-                        </div>
-                        <div class="field">
-                            <label for="setTarget">Target Energi Bulanan (kWh, default 0)</label>
-                            <input id="setTarget" type="number" min="0" step="0.1" value="0" />
-                        </div>
-                        <div class="field">
-                            <label for="setEmisi">Faktor Emisi Karbon (kg CO₂/kWh, default 0)</label>
-                            <input id="setEmisi" type="number" min="0" step="0.001" value="0" />
-                        </div>
-                        <div class="field" style="justify-content:flex-end;">
-                            <button type="submit" class="btn btn-neon">Simpan Pengaturan</button>
-                        </div>
-                    </form>
-
-                    <div class="toolbar" style="margin-top:14px;">
-                        <button type="button" class="btn btn-blue" onclick="backupJSON()">Backup Data (JSON)</button>
-                        <label class="btn btn-ghost" style="cursor:pointer;">
-                            Restore Data (JSON)
-                            <input type="file" accept=".json" onchange="restoreJSON(event)" style="display:none;" />
-                        </label>
-                        <button type="button" class="btn btn-danger" onclick="resetProfileToZero()">Reset Semua ke 0</button>
-                    </div>
-                </div>
-            </section>
+  <div class="app-shell">
+    <!-- SIDEBAR -->
+    <aside id="sidebar" class="sidebar">
+      <div>
+        <div class="brand">
+          <span class="brand-badge">SMART ENERGY SYSTEM</span>
+          <h1>ECOWATT MANAGER</h1>
+          <p>WattWise • ElektroCare • EcoVolt</p>
         </div>
+        <nav class="nav-list">
+          <button type="button" class="nav-item active" data-section="dashboard" onclick="navigateTo('dashboard')">
+            <span class="nav-num">01</span> Dashboard
+          </button>
+          <button type="button" class="nav-item" data-section="wattwise" onclick="navigateTo('wattwise')">
+            <span class="nav-num">02</span> WattWise
+          </button>
+          <button type="button" class="nav-item" data-section="elektrocare" onclick="navigateTo('elektrocare')">
+            <span class="nav-num">03</span> ElektroCare
+          </button>
+          <button type="button" class="nav-item" data-section="ecovolt" onclick="navigateTo('ecovolt')">
+            <span class="nav-num">04</span> EcoVolt
+          </button>
+          <button type="button" class="nav-item" data-section="reports" onclick="navigateTo('reports')">
+            <span class="nav-num">05</span> Reports
+          </button>
+          <button type="button" class="nav-item" data-section="settings" onclick="navigateTo('settings')">
+            <span class="nav-num">06</span> Settings
+          </button>
+        </nav>
+      </div>
+      <div class="sidebar-footer">
+        Profil Aktif: <strong id="sidebarProfile">0</strong>
+        <span style="display:block; margin-top:6px;">Made by: Galang &amp; Aufa</span>
+      </div>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <div class="main-area">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button type="button" class="menu-toggle" onclick="toggleSidebar()">☰ Menu</button>
+          <div>
+            <div id="pageTitle" class="page-heading">Dashboard Overview</div>
+            <div class="page-sub">Default Semua Parameter: 0 • Data Terpisah per Pengguna</div>
+          </div>
+        </div>
+        <div class="profile-controls">
+          <select id="profileSelect" onchange="switchProfile(this.value)" title="Pilih Profil Pengguna"></select>
+          <input id="newProfileInput" type="text" placeholder="Profil baru (mis. galang)" style="width: 165px;" />
+          <button type="button" class="btn btn-blue" onclick="createOrSwitchProfile()">Gunakan</button>
+        </div>
+      </header>
+
+      <!-- 01. DASHBOARD -->
+      <section id="dashboard" class="section active">
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <div class="kpi-label">Total Perangkat Terdaftar</div>
+            <div id="kpiDevices" class="kpi-val blue">0</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Total Konsumsi Harian</div>
+            <div id="kpiDailyKwh" class="kpi-val">0.00 kWh/hr</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Total Konsumsi Bulanan</div>
+            <div id="kpiMonthlyKwh" class="kpi-val neon">0.00 kWh/bln</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Estimasi Biaya Listrik / Bln</div>
+            <div id="kpiCost" class="kpi-val warn">Rp 0</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Potensi Penghematan (EcoVolt)</div>
+            <div id="kpiSavings" class="kpi-val neon">0.00 kWh</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Perangkat Konsumsi Tertinggi</div>
+            <div id="kpiTopDevice" class="kpi-val blue">0</div>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="chart-box">
+            <div class="panel-title"><span>Grafik Konsumsi Bulanan per Perangkat (kWh)</span></div>
+            <canvas id="chartDeviceBar"></canvas>
+          </div>
+          <div class="chart-box">
+            <div class="panel-title"><span>Proyeksi Harian vs Bulanan &amp; Target (kWh)</span></div>
+            <canvas id="chartPeriodTarget"></canvas>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="panel">
+            <div class="panel-title"><span>Jadwal Maintenance Terdekat &amp; Ringkasan Sistem</span></div>
+            <ul id="dashMaintList" class="list-feed"></ul>
+          </div>
+          <div class="panel">
+            <div class="panel-title"><span>Notifikasi Perangkat &amp; Pemeliharaan</span></div>
+            <ul id="dashNotifList" class="list-feed"></ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- 02. WATTWISE -->
+      <section id="wattwise" class="section">
+        <div class="panel">
+          <div class="panel-title">
+            <span>WattWise — Device Management &amp; Energy Calculator</span>
+            <span id="wattTargetInfo" style="font-size:0.82rem; color:var(--neon-green);">Target: 0 kWh (Pencapaian: 0%)</span>
+          </div>
+          <form class="form-grid" onsubmit="handleDeviceSubmit(event)">
+            <div class="field">
+              <label for="devNama">Nama Perangkat (default 0)</label>
+              <input id="devNama" type="text" value="0" />
+            </div>
+            <div class="field">
+              <label for="devKategori">Kategori (default 0)</label>
+              <input id="devKategori" type="text" value="0" />
+            </div>
+            <div class="field">
+              <label for="devUnit">Jumlah Unit / n (default 0)</label>
+              <input id="devUnit" type="number" min="0" step="any" value="0" />
+            </div>
+            <div class="field">
+              <label for="devDaya">Daya / P (Watt, default 0)</label>
+              <input id="devDaya" type="number" min="0" step="any" value="0" />
+            </div>
+            <div class="field">
+              <label for="devJam">Durasi / t (Jam/Hari, 0-24, default 0)</label>
+              <input id="devJam" type="number" min="0" max="24" step="any" value="0" />
+            </div>
+            <div class="field" style="justify-content:flex-end;">
+              <button type="submit" id="devSubmitBtn" class="btn btn-neon">+ Simpan Perangkat</button>
+            </div>
+          </form>
+
+          <div class="toolbar">
+            <input id="searchDevice" type="text" placeholder="Cari nama perangkat..." oninput="renderAll()" style="width:190px;" />
+            <select id="filterCategory" onchange="renderAll()">
+              <option value="ALL">Semua Kategori</option>
+            </select>
+            <button type="button" class="btn btn-ghost" onclick="cancelEditDevice()">Batal Edit</button>
+            <label class="btn btn-blue" style="cursor:pointer;">
+              Preview Import CSV / Excel
+              <input type="file" accept=".csv,.xlsx,.xls" onchange="previewSpreadsheet(event)" style="display:none;" />
+            </label>
+          </div>
+
+          <!-- Preview Import -->
+          <div id="importPreviewBox" class="preview-box">
+            <div class="panel-title">
+              <span>Preview Import Data (<span id="previewCount">0</span> baris valid)</span>
+              <div style="display:flex; gap:8px;">
+                <button type="button" class="btn btn-neon" onclick="confirmImportRows()">Simpan ke WattWise</button>
+                <button type="button" class="btn btn-ghost" onclick="clearPreview()">Batal</button>
+              </div>
+            </div>
+            <div id="previewSummary" style="font-size:0.84rem; color:var(--text-muted); margin-bottom:8px;"></div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Nama</th>
+                    <th>Kategori</th>
+                    <th>Unit</th>
+                    <th>Daya (W)</th>
+                    <th>Jam/Hari</th>
+                  </tr>
+                </thead>
+                <tbody id="previewTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Nama</th>
+                  <th>Kategori</th>
+                  <th>Unit (n)</th>
+                  <th>Daya (W)</th>
+                  <th>Jam/Hr (t)</th>
+                  <th>P_total (W)</th>
+                  <th>E_hari (kWh)</th>
+                  <th>E_bulan (kWh)</th>
+                  <th>Biaya/Bln</th>
+                  <th>Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="deviceTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- 03. ELEKTROCARE -->
+      <section id="elektrocare" class="section">
+        <div class="panel">
+          <div class="panel-title"><span>ElektroCare — Tambah Jadwal &amp; Riwayat Pemeliharaan</span></div>
+          <form class="form-grid" onsubmit="addMaintenanceSchedule(event)">
+            <div class="field">
+              <label for="maintDeviceSelect">Pilih Perangkat</label>
+              <select id="maintDeviceSelect"></select>
+            </div>
+            <div class="field">
+              <label for="maintJenis">Jenis Pemeliharaan (default 0)</label>
+              <input id="maintJenis" type="text" value="0" />
+            </div>
+            <div class="field">
+              <label for="maintBiaya">Biaya Maintenance (Rp, default 0)</label>
+              <input id="maintBiaya" type="number" min="0" step="any" value="0" />
+            </div>
+            <div class="field">
+              <label for="maintLast">Tanggal Terakhir (default 0)</label>
+              <input id="maintLast" type="text" value="0" placeholder="0 atau YYYY-MM-DD" />
+            </div>
+            <div class="field">
+              <label for="maintNext">Tanggal Berikutnya (default 0)</label>
+              <input id="maintNext" type="text" value="0" placeholder="0 atau YYYY-MM-DD" />
+            </div>
+            <div class="field">
+              <label for="maintStatus">Status Maintenance</label>
+              <select id="maintStatus">
+                <option value="0">0</option>
+                <option value="Scheduled">Scheduled</option>
+                <option value="Due Soon">Due Soon</option>
+                <option value="Overdue">Overdue</option>
+                <option value="Completed">Completed</option>
+              </select>
+            </div>
+            <div class="field" style="justify-content:flex-end;">
+              <button type="submit" class="btn btn-neon">+ Tambah Jadwal</button>
+            </div>
+          </form>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>ID Jadwal</th>
+                  <th>ID Alat</th>
+                  <th>Nama Alat</th>
+                  <th>Jenis</th>
+                  <th>Biaya (Rp)</th>
+                  <th>Tgl Terakhir</th>
+                  <th>Tgl Berikutnya</th>
+                  <th>Status</th>
+                  <th>Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="maintTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- 04. ECOVOLT -->
+      <section id="ecovolt" class="section">
+        <div class="panel">
+          <div class="panel-title"><span>EcoVolt — Simulasi Penghematan &amp; Optimasi Energi</span></div>
+          <div class="form-grid">
+            <div class="field">
+              <label for="simReduksiJam">Pengurangan Waktu Penggunaan (%)</label>
+              <input id="simReduksiJam" type="number" min="0" max="100" step="any" value="0" oninput="renderEcoVolt()" />
+            </div>
+            <div class="field">
+              <label for="simPenggantianDaya">Pengurangan Daya / Efisiensi Alat (%)</label>
+              <input id="simPenggantianDaya" type="number" min="0" max="100" step="any" value="0" oninput="renderEcoVolt()" />
+            </div>
+          </div>
+
+          <div class="table-wrap" style="margin-bottom:16px;">
+            <table>
+              <thead>
+                <tr>
+                  <th>Parameter</th>
+                  <th>Sebelum Optimasi</th>
+                  <th>Sesudah Simulasi</th>
+                  <th>Selisih / Penghematan</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Konsumsi Energi Bulanan</td>
+                  <td id="simTblBeforeKwh">0.00 kWh</td>
+                  <td id="simTblAfterKwh">0.00 kWh</td>
+                  <td id="simTblSavedKwh">0.00 kWh (0.0%)</td>
+                </tr>
+                <tr>
+                  <td>Estimasi Biaya Listrik / Bulan</td>
+                  <td id="simTblBeforeCost">Rp 0</td>
+                  <td id="simTblAfterCost">Rp 0</td>
+                  <td id="simTblSavedCost">Rp 0</td>
+                </tr>
+                <tr>
+                  <td>Estimasi Emisi Karbon (CO₂)</td>
+                  <td id="simTblBeforeCo2">0.00 kg</td>
+                  <td id="simTblAfterCo2">0.00 kg</td>
+                  <td id="simTblSavedCo2">0.00 kg</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="panel" style="margin-bottom:0; background:rgba(10,18,38,0.85);">
+            <div class="panel-title"><span>Rekomendasi Penghematan Berdasarkan Data Perangkat</span></div>
+            <ul id="ecoRecommendations" class="list-feed"></ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- 05. REPORTS -->
+      <section id="reports" class="section">
+        <div class="panel">
+          <div class="panel-title">
+            <span>Reports — Laporan Konsumsi, Biaya, Maintenance &amp; Optimasi</span>
+            <select id="reportPeriod" onchange="renderReports()">
+              <option value="bulanan">Periode: Bulanan (30 Hari)</option>
+              <option value="harian">Periode: Harian (1 Hari)</option>
+            </select>
+          </div>
+          <div class="toolbar">
+            <button type="button" class="btn btn-neon" onclick="exportCSV('peralatan')">Export Peralatan (CSV)</button>
+            <button type="button" class="btn btn-blue" onclick="exportCSV('pemeliharaan')">Export Maintenance (CSV)</button>
+            <button type="button" class="btn btn-warn" onclick="exportExcel()">Export Excel (.xlsx)</button>
+            <button type="button" class="btn btn-ghost" onclick="window.print()">Export / Cetak PDF</button>
+          </div>
+
+          <div class="kpi-grid">
+            <div class="kpi-card">
+              <div class="kpi-label">Laporan Konsumsi Energi</div>
+              <div id="repEnergyVal" class="kpi-val neon">0.00 kWh</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Laporan Biaya Listrik</div>
+              <div id="repCostVal" class="kpi-val warn">Rp 0</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Total Biaya Maintenance</div>
+              <div id="repMaintCostVal" class="kpi-val blue">Rp 0</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Hasil Optimasi EcoVolt</div>
+              <div id="repOptVal" class="kpi-val neon">0.00 kWh</div>
+            </div>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Perangkat</th>
+                  <th>Kategori</th>
+                  <th>Energi Periode (kWh)</th>
+                  <th>Biaya Periode (Rp)</th>
+                  <th>Emisi CO₂ (kg)</th>
+                </tr>
+              </thead>
+              <tbody id="reportTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- 06. SETTINGS -->
+      <section id="settings" class="section">
+        <div class="panel">
+          <div class="panel-title"><span>Settings — Pengaturan Tarif, Target, Emisi &amp; Data (Default = 0)</span></div>
+          <form class="form-grid" onsubmit="saveSettings(event)">
+            <div class="field">
+              <label for="setTarif">Tarif Listrik per kWh (Rp, default 0)</label>
+              <input id="setTarif" type="number" min="0" step="any" value="0" />
+            </div>
+            <div class="field">
+              <label for="setTarget">Target Energi Bulanan (kWh, default 0)</label>
+              <input id="setTarget" type="number" min="0" step="any" value="0" />
+            </div>
+            <div class="field">
+              <label for="setEmisi">Faktor Emisi Karbon (kg CO₂/kWh, default 0)</label>
+              <input id="setEmisi" type="number" min="0" step="any" value="0" />
+            </div>
+            <div class="field" style="justify-content:flex-end;">
+              <button type="submit" class="btn btn-neon">Simpan Pengaturan</button>
+            </div>
+          </form>
+
+          <div class="toolbar" style="margin-top:14px;">
+            <button type="button" class="btn btn-blue" onclick="backupJSON()">Backup Data (JSON)</button>
+            <label class="btn btn-ghost" style="cursor:pointer;">
+              Restore Data (JSON)
+              <input type="file" accept=".json" onchange="restoreJSON(event)" style="display:none;" />
+            </label>
+            <button type="button" class="btn btn-danger" onclick="resetProfileToZero()">Reset Semua ke 0</button>
+          </div>
+        </div>
+      </section>
     </div>
+  </div>
 
-    <div id="toast" class="toast"></div>
+  <div id="toast" class="toast"></div>
 
-    <script>
-        const PROFILES_KEY = "ecowatt_profiles_v3";
-        let currentProfile = "0";
-        let editingDeviceId = null;
-        let pendingImportRows = [];
-        let chartDeviceInstance = null;
-        let chartPeriodInstance = null;
+  <script>
+    const PROFILES_KEY = "ecowatt_profiles_v3";
+    let currentProfile = "0";
+    let editingDeviceId = null;
+    let pendingImportRows = [];
+    let chartDeviceInstance = null;
+    let chartPeriodInstance = null;
 
-        function defaultState() {
-        return {
+    function defaultState() {
+      return {
         tarifListrik: 0,
         targetKwh: 0,
         faktorEmisi: 0,
@@ -985,316 +903,323 @@
         simPenggantianDaya: 0,
         devices: [],
         maintenances: []
-        };
-        }
+      };
+    }
 
-        function sanitizeProfile(name) {
-        const clean = (name || "").trim().toLowerCase().replace(/[^a-z0-9_-]/g, "_");
-        return clean || "0";
-        }
+    function sanitizeProfile(name) {
+      const clean = (name || "").trim().toLowerCase().replace(/[^a-z0-9_-]/g, "_");
+      return clean || "0";
+    }
 
-        function storageKey(profile) {
-        return `ecowatt_state_v3_${sanitizeProfile(profile)}`;
-        }
+    function storageKey(profile) {
+      return `ecowatt_state_v3_${sanitizeProfile(profile)}`;
+    }
 
-        function getProfiles() {
-        try {
+    function getProfiles() {
+      try {
         const list = JSON.parse(localStorage.getItem(PROFILES_KEY) || '["0"]');
         return Array.isArray(list) && list.length ? list : ["0"];
-        } catch {
+      } catch {
         return ["0"];
-        }
-        }
+      }
+    }
 
-        function saveProfiles(list) {
-        localStorage.setItem(PROFILES_KEY, JSON.stringify(list));
-        }
+    function saveProfiles(list) {
+      localStorage.setItem(PROFILES_KEY, JSON.stringify(list));
+    }
 
-        function loadState(profile = currentProfile) {
-        const key = storageKey(profile);
-        try {
+    function loadState(profile = currentProfile) {
+      const key = storageKey(profile);
+      try {
         const raw = localStorage.getItem(key);
         if (!raw) {
-        const init = defaultState();
-        localStorage.setItem(key, JSON.stringify(init));
-        return init;
+          const init = defaultState();
+          localStorage.setItem(key, JSON.stringify(init));
+          return init;
         }
         const d = JSON.parse(raw);
         return {
-        tarifListrik: Number(d.tarifListrik ?? 0),
-        targetKwh: Number(d.targetKwh ?? 0),
-        faktorEmisi: Number(d.faktorEmisi ?? 0),
-        simReduksiJam: Number(d.simReduksiJam ?? 0),
-        simPenggantianDaya: Number(d.simPenggantianDaya ?? 0),
-        devices: Array.isArray(d.devices) ? d.devices : [],
-        maintenances: Array.isArray(d.maintenances) ? d.maintenances : []
+          tarifListrik: Number(d.tarifListrik ?? 0),
+          targetKwh: Number(d.targetKwh ?? 0),
+          faktorEmisi: Number(d.faktorEmisi ?? 0),
+          simReduksiJam: Number(d.simReduksiJam ?? 0),
+          simPenggantianDaya: Number(d.simPenggantianDaya ?? 0),
+          devices: Array.isArray(d.devices) ? d.devices : [],
+          maintenances: Array.isArray(d.maintenances) ? d.maintenances : []
         };
-        } catch {
+      } catch {
         return defaultState();
-        }
-        }
+      }
+    }
 
-        function saveState(state, profile = currentProfile) {
-        localStorage.setItem(storageKey(profile), JSON.stringify(state));
-        }
+    function saveState(state, profile = currentProfile) {
+      localStorage.setItem(storageKey(profile), JSON.stringify(state));
+    }
 
-        function showToast(msg) {
-        const el = document.getElementById("toast");
-        el.textContent = msg;
-        el.classList.add("show");
-        setTimeout(() => el.classList.remove("show"), 2300);
-        }
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      setTimeout(() => el.classList.remove("show"), 2300);
+    }
 
-        function toggleSidebar() {
-        document.getElementById("sidebar").classList.toggle("open");
-        }
+    function toggleSidebar() {
+      document.getElementById("sidebar").classList.toggle("open");
+    }
 
-        function navigateTo(secId) {
-        document.querySelectorAll(".section").forEach((s) => s.classList.remove("active"));
-        document.querySelectorAll(".nav-item").forEach((b) => b.classList.remove("active"));
-        document.getElementById(secId).classList.add("active");
-        document.querySelector(`.nav-item[data-section="${secId}"]`).classList.add("active");
+    function navigateTo(secId) {
+      document.querySelectorAll(".section").forEach((s) => s.classList.remove("active"));
+      document.querySelectorAll(".nav-item").forEach((b) => b.classList.remove("active"));
+      const targetSec = document.getElementById(secId);
+      if (targetSec) targetSec.classList.add("active");
+      const targetNav = document.querySelector(`.nav-item[data-section="${secId}"]`);
+      if (targetNav) targetNav.classList.add("active");
 
-        const titles = {
+      const titles = {
         dashboard: "Dashboard Overview",
         wattwise: "WattWise — Energy Monitoring",
         elektrocare: "ElektroCare — Maintenance Management",
         ecovolt: "EcoVolt — Energy Optimization",
         reports: "Reports — Reporting System",
         settings: "Settings — System Configuration"
-        };
-        document.getElementById("pageTitle").textContent = titles[secId] || "EcoWatt Manager";
-        document.getElementById("sidebar").classList.remove("open");
-        }
+      };
+      document.getElementById("pageTitle").textContent = titles[secId] || "EcoWatt Manager";
+      document.getElementById("sidebar").classList.remove("open");
+    }
 
-        function renderProfileSelect() {
-        const list = getProfiles();
-        const sel = document.getElementById("profileSelect");
-        sel.innerHTML = "";
-        list.forEach((p) => {
+    function renderProfileSelect() {
+      const list = getProfiles();
+      const sel = document.getElementById("profileSelect");
+      sel.innerHTML = "";
+      list.forEach((p) => {
         const opt = document.createElement("option");
         opt.value = p;
         opt.textContent = p;
         if (p === currentProfile) opt.selected = true;
         sel.appendChild(opt);
-        });
-        document.getElementById("sidebarProfile").textContent = currentProfile;
-        }
+      });
+      document.getElementById("sidebarProfile").textContent = currentProfile;
+    }
 
-        function createOrSwitchProfile() {
-        const inp = document.getElementById("newProfileInput");
-        const key = sanitizeProfile(inp.value);
-        const list = getProfiles();
-        if (!list.includes(key)) {
+    function createOrSwitchProfile() {
+      const inp = document.getElementById("newProfileInput");
+      const key = sanitizeProfile(inp.value);
+      const list = getProfiles();
+      if (!list.includes(key)) {
         list.push(key);
         saveProfiles(list);
-        }
-        currentProfile = key;
-        editingDeviceId = null;
-        clearPreview();
-        inp.value = "";
-        loadState(currentProfile);
-        renderAll();
-        showToast(`Profil aktif: ${currentProfile}`);
-        }
+      }
+      currentProfile = key;
+      editingDeviceId = null;
+      clearPreview();
+      inp.value = "";
+      loadState(currentProfile);
+      renderProfileSelect();
+      renderAll();
+      showToast(`Profil aktif: ${currentProfile}`);
+    }
 
-        function switchProfile(val) {
-        currentProfile = sanitizeProfile(val);
-        editingDeviceId = null;
-        clearPreview();
-        loadState(currentProfile);
-        renderAll();
-        showToast(`Beralih ke profil: ${currentProfile}`);
-        }
+    function switchProfile(val) {
+      currentProfile = sanitizeProfile(val);
+      editingDeviceId = null;
+      clearPreview();
+      loadState(currentProfile);
+      renderProfileSelect();
+      renderAll();
+      showToast(`Beralih ke profil: ${currentProfile}`);
+    }
 
-        function nextId(arr, keyName) {
-        let maxId = 0;
-        arr.forEach((item) => {
+    function nextId(arr, keyName) {
+      let maxId = 0;
+      arr.forEach((item) => {
         const val = Number(item[keyName] || 0);
         if (val > maxId) maxId = val;
-        });
-        return maxId + 1;
-        }
+      });
+      return maxId + 1;
+    }
 
-        function calcDevice(d, tarif) {
-        const pTotal = Number(d.dayaWatt || 0) * Number(d.jumlahUnit || 0);
-        const eHari = (pTotal * Number(d.jamPerHari || 0)) / 1000;
-        const eBulan = eHari * 30;
-        const biayaBulan = eBulan * Number(tarif || 0);
-        return { pTotal, eHari, eBulan, biayaBulan };
-        }
+    function calcDevice(d, tarif) {
+      const pTotal = Number(d.dayaWatt || 0) * Number(d.jumlahUnit || 0);
+      const eHari = (pTotal * Number(d.jamPerHari || 0)) / 1000;
+      const eBulan = eHari * 30;
+      const biayaBulan = eBulan * Number(tarif || 0);
+      return { pTotal, eHari, eBulan, biayaBulan };
+    }
 
-        function handleDeviceSubmit(e) {
-        e.preventDefault();
-        const state = loadState();
-        const nama = document.getElementById("devNama").value.trim() || "0";
-        const kategori = document.getElementById("devKategori").value.trim() || "0";
-        const jumlahUnit = Math.max(0, parseInt(document.getElementById("devUnit").value || "0", 10));
-        const dayaWatt = Math.max(0, parseFloat(document.getElementById("devDaya").value || "0"));
-        const jamPerHari = Math.min(24, Math.max(0, parseFloat(document.getElementById("devJam").value || "0")));
+    function handleDeviceSubmit(e) {
+      e.preventDefault();
+      const state = loadState();
+      const nama = document.getElementById("devNama").value.trim() || "0";
+      const kategori = document.getElementById("devKategori").value.trim() || "0";
+      const jumlahUnit = Math.max(0, parseFloat(document.getElementById("devUnit").value || "0"));
+      const dayaWatt = Math.max(0, parseFloat(document.getElementById("devDaya").value || "0"));
+      const jamPerHari = Math.min(24, Math.max(0, parseFloat(document.getElementById("devJam").value || "0")));
 
-        if (editingDeviceId !== null) {
+      if (editingDeviceId !== null) {
         const idx = state.devices.findIndex((d) => d.id === editingDeviceId);
         if (idx !== -1) {
-        state.devices[idx] = { id: editingDeviceId, nama, kategori, jumlahUnit, dayaWatt, jamPerHari };
-        state.maintenances.forEach((m) => {
-        if (m.idAlat === editingDeviceId) m.namaAlat = nama;
-        });
+          state.devices[idx] = { id: editingDeviceId, nama, kategori, jumlahUnit, dayaWatt, jamPerHari };
+          state.maintenances.forEach((m) => {
+            if (m.idAlat === editingDeviceId) m.namaAlat = nama;
+          });
         }
         editingDeviceId = null;
         showToast("Perangkat diperbarui");
-        } else {
+      } else {
         const id = nextId(state.devices, "id");
         state.devices.push({ id, nama, kategori, jumlahUnit, dayaWatt, jamPerHari });
         state.maintenances.push({
-        idJadwal: nextId(state.maintenances, "idJadwal"),
-        idAlat: id,
-        namaAlat: nama,
-        jenis: "0",
-        biaya: 0,
-        tanggalTerakhir: "0",
-        tanggalBerikutnya: "0",
-        status: "0"
+          idJadwal: nextId(state.maintenances, "idJadwal"),
+          idAlat: id,
+          namaAlat: nama,
+          jenis: "0",
+          biaya: 0,
+          tanggalTerakhir: "0",
+          tanggalBerikutnya: "0",
+          status: "0"
         });
         showToast("Perangkat ditambahkan");
-        }
+      }
 
-        saveState(state);
-        cancelEditDevice();
-        renderAll();
-        }
+      saveState(state);
+      cancelEditDevice();
+      renderAll();
+    }
 
-        function startEditDevice(id) {
-        const state = loadState();
-        const d = state.devices.find((item) => item.id === id);
-        if (!d) return;
-        editingDeviceId = id;
-        document.getElementById("devNama").value = d.nama;
-        document.getElementById("devKategori").value = d.kategori;
-        document.getElementById("devUnit").value = d.jumlahUnit;
-        document.getElementById("devDaya").value = d.dayaWatt;
-        document.getElementById("devJam").value = d.jamPerHari;
-        document.getElementById("devSubmitBtn").textContent = "Update Perangkat";
-        navigateTo("wattwise");
-        }
+    function startEditDevice(id) {
+      const state = loadState();
+      const d = state.devices.find((item) => item.id === id);
+      if (!d) return;
+      editingDeviceId = id;
+      document.getElementById("devNama").value = d.nama;
+      document.getElementById("devKategori").value = d.kategori;
+      document.getElementById("devUnit").value = d.jumlahUnit;
+      document.getElementById("devDaya").value = d.dayaWatt;
+      document.getElementById("devJam").value = d.jamPerHari;
+      document.getElementById("devSubmitBtn").textContent = "Update Perangkat";
+      navigateTo("wattwise");
+    }
 
-        function cancelEditDevice() {
-        editingDeviceId = null;
-        document.getElementById("devNama").value = "0";
-        document.getElementById("devKategori").value = "0";
-        document.getElementById("devUnit").value = "0";
-        document.getElementById("devDaya").value = "0";
-        document.getElementById("devJam").value = "0";
-        document.getElementById("devSubmitBtn").textContent = "+ Simpan Perangkat";
-        }
+    function cancelEditDevice() {
+      editingDeviceId = null;
+      document.getElementById("devNama").value = "0";
+      document.getElementById("devKategori").value = "0";
+      document.getElementById("devUnit").value = "0";
+      document.getElementById("devDaya").value = "0";
+      document.getElementById("devJam").value = "0";
+      document.getElementById("devSubmitBtn").textContent = "+ Simpan Perangkat";
+    }
 
-        function deleteDevice(id) {
-        const state = loadState();
-        state.devices = state.devices.filter((d) => d.id !== id);
-        state.maintenances = state.maintenances.filter((m) => m.idAlat !== id);
-        if (editingDeviceId === id) cancelEditDevice();
-        saveState(state);
-        renderAll();
-        showToast("Perangkat dihapus");
-        }
+    function deleteDevice(id) {
+      const state = loadState();
+      state.devices = state.devices.filter((d) => d.id !== id);
+      state.maintenances = state.maintenances.filter((m) => m.idAlat !== id);
+      if (editingDeviceId === id) cancelEditDevice();
+      saveState(state);
+      renderAll();
+      showToast("Perangkat dihapus");
+    }
 
-        function previewSpreadsheet(e) {
-        const file = e.target.files[0];
-        if (!file || typeof XLSX === "undefined") return;
-        const reader = new FileReader();
-        reader.onload = function (evt) {
+    function previewSpreadsheet(e) {
+      const file = e.target.files[0];
+      if (!file || typeof XLSX === "undefined") return;
+      const reader = new FileReader();
+      reader.onload = function (evt) {
         try {
-        const data = new Uint8Array(evt.target.result);
-        const wb = XLSX.read(data, { type: "array" });
-        const sheet = wb.Sheets[wb.SheetNames[0]];
-        const rows = XLSX.utils.sheet_to_json(sheet);
-        const valid = [];
-        let invalidCount = 0;
+          const data = new Uint8Array(evt.target.result);
+          const wb = XLSX.read(data, { type: "array" });
+          const sheet = wb.Sheets[wb.SheetNames[0]];
+          const rows = XLSX.utils.sheet_to_json(sheet);
+          const valid = [];
+          let invalidCount = 0;
 
-        rows.forEach((r) => {
-        const nama = String(r.nama ?? r.Nama ?? "0").trim() || "0";
-        const kategori = String(r.kategori ?? r.Kategori ?? "0").trim() || "0";
-        const jumlahUnit = parseInt(r.jumlah_unit ?? r.Unit ?? 0, 10);
-        const dayaWatt = parseFloat(r.daya_watt ?? r.Daya_W ?? 0);
-        const jamPerHari = parseFloat(r.jam_per_hari ?? r.Jam_Hari ?? 0);
+          rows.forEach((r) => {
+            const nama = String(r.nama ?? r.Nama ?? "0").trim() || "0";
+            const kategori = String(r.kategori ?? r.Kategori ?? "0").trim() || "0";
+            const jumlahUnit = parseFloat(r.jumlah_unit ?? r.Unit ?? 0);
+            const dayaWatt = parseFloat(r.daya_watt ?? r.Daya_W ?? 0);
+            const jamPerHari = parseFloat(r.jam_per_hari ?? r.Jam_Hari ?? 0);
 
-        if (Number.isNaN(jumlahUnit) || Number.isNaN(dayaWatt) || Number.isNaN(jamPerHari) ||
-        jumlahUnit < 0 || dayaWatt < 0 || jamPerHari < 0 || jamPerHari > 24) {
-        invalidCount++;
-        return;
-        }
-        valid.push({ nama, kategori, jumlahUnit, dayaWatt, jamPerHari });
-        });
+            if (
+              Number.isNaN(jumlahUnit) || Number.isNaN(dayaWatt) || Number.isNaN(jamPerHari) ||
+              jumlahUnit < 0 || dayaWatt < 0 || jamPerHari < 0 || jamPerHari > 24
+            ) {
+              invalidCount++;
+              return;
+            }
+            valid.push({ nama, kategori, jumlahUnit, dayaWatt, jamPerHari });
+          });
 
-        pendingImportRows = valid;
-        const box = document.getElementById("importPreviewBox");
-        const tbody = document.getElementById("previewTableBody");
-        tbody.innerHTML = "";
-        valid.forEach((v) => {
-        tbody.innerHTML += `<tr><td>${v.nama}</td><td>${v.kategori}</td><td>${v.jumlahUnit}</td><td>${v.dayaWatt}</td><td>${v.jamPerHari}</td></tr>`;
-        });
-        document.getElementById("previewCount").textContent = valid.length;
-        document.getElementById("previewSummary").textContent =
-        invalidCount > 0 ? `${invalidCount} baris tidak valid dilewati.` : "Semua baris lolos validasi format.";
-        box.classList.add("show");
+          pendingImportRows = valid;
+          const box = document.getElementById("importPreviewBox");
+          const tbody = document.getElementById("previewTableBody");
+          tbody.innerHTML = "";
+          valid.forEach((v) => {
+            tbody.innerHTML += `<tr><td>${v.nama}</td><td>${v.kategori}</td><td>${v.jumlahUnit}</td><td>${v.dayaWatt}</td><td>${v.jamPerHari}</td></tr>`;
+          });
+          document.getElementById("previewCount").textContent = valid.length;
+          document.getElementById("previewSummary").textContent =
+            invalidCount > 0 ? `${invalidCount} baris tidak valid dilewati.` : "Semua baris lolos validasi format.";
+          box.classList.add("show");
         } catch {
-        showToast("Gagal membaca file CSV/Excel");
+          showToast("Gagal membaca file CSV/Excel");
         }
-        };
-        reader.readAsArrayBuffer(file);
-        e.target.value = "";
-        }
+      };
+      reader.readAsArrayBuffer(file);
+      e.target.value = "";
+    }
 
-        function confirmImportRows() {
-        if (!pendingImportRows.length) return;
-        const state = loadState();
-        let added = 0;
-        pendingImportRows.forEach((v) => {
+    function confirmImportRows() {
+      if (!pendingImportRows.length) return;
+      const state = loadState();
+      let added = 0;
+      pendingImportRows.forEach((v) => {
         const duplicate = state.devices.some(
-        (d) => d.nama.toLowerCase() === v.nama.toLowerCase() &&
-        d.kategori.toLowerCase() === v.kategori.toLowerCase() &&
-        Number(d.dayaWatt) === Number(v.dayaWatt)
+          (d) =>
+            d.nama.toLowerCase() === v.nama.toLowerCase() &&
+            d.kategori.toLowerCase() === v.kategori.toLowerCase() &&
+            Number(d.dayaWatt) === Number(v.dayaWatt)
         );
         if (duplicate) return;
         const id = nextId(state.devices, "id");
         state.devices.push({ id, ...v });
         state.maintenances.push({
-        idJadwal: nextId(state.maintenances, "idJadwal"),
-        idAlat: id,
-        namaAlat: v.nama,
-        jenis: "0",
-        biaya: 0,
-        tanggalTerakhir: "0",
-        tanggalBerikutnya: "0",
-        status: "0"
+          idJadwal: nextId(state.maintenances, "idJadwal"),
+          idAlat: id,
+          namaAlat: v.nama,
+          jenis: "0",
+          biaya: 0,
+          tanggalTerakhir: "0",
+          tanggalBerikutnya: "0",
+          status: "0"
         });
         added++;
-        });
-        saveState(state);
-        clearPreview();
-        renderAll();
-        showToast(`${added} perangkat diimport (duplikat dihindari)`);
-        }
+      });
+      saveState(state);
+      clearPreview();
+      renderAll();
+      showToast(`${added} perangkat diimport (duplikat dihindari)`);
+    }
 
-        function clearPreview() {
-        pendingImportRows = [];
-        document.getElementById("previewTableBody").innerHTML = "";
-        document.getElementById("importPreviewBox").classList.remove("show");
-        }
+    function clearPreview() {
+      pendingImportRows = [];
+      document.getElementById("previewTableBody").innerHTML = "";
+      document.getElementById("importPreviewBox").classList.remove("show");
+    }
 
-        function addMaintenanceSchedule(e) {
-        e.preventDefault();
-        const state = loadState();
-        const devId = parseInt(document.getElementById("maintDeviceSelect").value || "0", 10);
-        const dev = state.devices.find((d) => d.id === devId);
-        const namaAlat = dev ? dev.nama : "0";
-        const jenis = document.getElementById("maintJenis").value.trim() || "0";
-        const biaya = Math.max(0, parseFloat(document.getElementById("maintBiaya").value || "0"));
-        const tanggalTerakhir = document.getElementById("maintLast").value.trim() || "0";
-        const tanggalBerikutnya = document.getElementById("maintNext").value.trim() || "0";
-        const status = document.getElementById("maintStatus").value || "0";
+    function addMaintenanceSchedule(e) {
+      e.preventDefault();
+      const state = loadState();
+      const devId = parseInt(document.getElementById("maintDeviceSelect").value || "0", 10);
+      const dev = state.devices.find((d) => d.id === devId);
+      const namaAlat = dev ? dev.nama : "0";
+      const jenis = document.getElementById("maintJenis").value.trim() || "0";
+      const biaya = Math.max(0, parseFloat(document.getElementById("maintBiaya").value || "0"));
+      const tanggalTerakhir = document.getElementById("maintLast").value.trim() || "0";
+      const tanggalBerikutnya = document.getElementById("maintNext").value.trim() || "0";
+      const status = document.getElementById("maintStatus").value || "0";
 
-        state.maintenances.push({
+      state.maintenances.push({
         idJadwal: nextId(state.maintenances, "idJadwal"),
         idAlat: devId || 0,
         namaAlat,
@@ -1303,272 +1228,292 @@
         tanggalTerakhir,
         tanggalBerikutnya,
         status
-        });
+      });
+      saveState(state);
+      document.getElementById("maintJenis").value = "0";
+      document.getElementById("maintBiaya").value = "0";
+      document.getElementById("maintLast").value = "0";
+      document.getElementById("maintNext").value = "0";
+      document.getElementById("maintStatus").value = "0";
+      renderAll();
+      showToast("Jadwal pemeliharaan ditambahkan");
+    }
 
-        saveState(state);
-        document.getElementById("maintJenis").value = "0";
-        document.getElementById("maintBiaya").value = "0";
-        document.getElementById("maintLast").value = "0";
-        document.getElementById("maintNext").value = "0";
-        document.getElementById("maintStatus").value = "0";
-        renderAll();
-        showToast("Jadwal pemeliharaan ditambahkan");
-        }
-
-        function updateMaintenanceStatus(idJadwal, newStatus) {
-        const state = loadState();
-        const m = state.maintenances.find((item) => item.idJadwal === idJadwal);
-        if (m) {
+    function updateMaintenanceStatus(idJadwal, newStatus) {
+      const state = loadState();
+      const m = state.maintenances.find((item) => item.idJadwal === idJadwal);
+      if (m) {
         m.status = newStatus || "0";
         saveState(state);
         renderAll();
         showToast("Status pemeliharaan diperbarui");
-        }
-        }
+      }
+    }
 
-        function deleteMaintenance(idJadwal) {
-        const state = loadState();
-        state.maintenances = state.maintenances.filter((item) => item.idJadwal !== idJadwal);
+    function deleteMaintenance(idJadwal) {
+      const state = loadState();
+      state.maintenances = state.maintenances.filter((item) => item.idJadwal !== idJadwal);
+      saveState(state);
+      renderAll();
+      showToast("Jadwal pemeliharaan dihapus");
+    }
+
+    function computeEcoVolt(state) {
+      const eBefore = state.devices.reduce((sum, d) => sum + calcDevice(d, state.tarifListrik).eBulan, 0);
+      const redJam = Math.min(100, Math.max(0, Number(state.simReduksiJam ?? 0)));
+      const redDaya = Math.min(100, Math.max(0, Number(state.simPenggantianDaya ?? 0)));
+
+      const eAfter = eBefore * (1 - redJam / 100) * (1 - redDaya / 100);
+      const eSaved = Math.max(0, eBefore - eAfter);
+      const pctSaved = eBefore > 0 ? (eSaved / eBefore) * 100 : 0;
+      const costBefore = eBefore * state.tarifListrik;
+      const costAfter = eAfter * state.tarifListrik;
+      const costSaved = Math.max(0, costBefore - costAfter);
+      const co2Before = eBefore * state.faktorEmisi;
+      const co2After = eAfter * state.faktorEmisi;
+      const co2Saved = Math.max(0, co2Before - co2After);
+
+      return { eBefore, eAfter, eSaved, pctSaved, costBefore, costAfter, costSaved, co2Before, co2After, co2Saved };
+    }
+
+    function renderEcoVolt() {
+      const state = loadState();
+      const inpJam = document.getElementById("simReduksiJam");
+      const inpDaya = document.getElementById("simPenggantianDaya");
+
+      if (inpJam && inpDaya) {
+        state.simReduksiJam = Math.min(100, Math.max(0, parseFloat(inpJam.value || "0")));
+        state.simPenggantianDaya = Math.min(100, Math.max(0, parseFloat(inpDaya.value || "0")));
         saveState(state);
-        renderAll();
-        showToast("Jadwal pemeliharaan dihapus");
-        }
+      }
 
-        function computeEcoVolt(state) {
-        const eBefore = state.devices.reduce((sum, d) => sum + calcDevice(d, state.tarifListrik).eBulan, 0);
-        const redJam = Math.min(100, Math.max(0, parseFloat(document.getElementById("simReduksiJam").value || "0")));
-        const redDaya = Math.min(100, Math.max(0, parseFloat(document.getElementById("simPenggantianDaya").value || "0")));
+      const s = computeEcoVolt(state);
+      const kpiSavingsEl = document.getElementById("kpiSavings");
+      if (kpiSavingsEl) {
+        kpiSavingsEl.textContent = `${s.eSaved.toFixed(2)} kWh`;
+      }
+      const repOptEl = document.getElementById("repOptVal");
+      if (repOptEl) {
+        const period = document.getElementById("reportPeriod")?.value || "bulanan";
+        const factor = period === "harian" ? 1 / 30 : 1;
+        repOptEl.textContent = `${(s.eSaved * factor).toFixed(2)} kWh`;
+      }
 
-        const eAfter = eBefore * (1 - redJam / 100) * (1 - redDaya / 100);
-        const eSaved = Math.max(0, eBefore - eAfter);
-        const pctSaved = eBefore > 0 ? (eSaved / eBefore) * 100 : 0;
-        const costBefore = eBefore * state.tarifListrik;
-        const costAfter = eAfter * state.tarifListrik;
-        const costSaved = Math.max(0, costBefore - costAfter);
-        const co2Before = eBefore * state.faktorEmisi;
-        const co2After = eAfter * state.faktorEmisi;
-        const co2Saved = Math.max(0, co2Before - co2After);
+      document.getElementById("simTblBeforeKwh").textContent = `${s.eBefore.toFixed(2)} kWh`;
+      document.getElementById("simTblAfterKwh").textContent = `${s.eAfter.toFixed(2)} kWh`;
+      document.getElementById("simTblSavedKwh").textContent = `${s.eSaved.toFixed(2)} kWh (${s.pctSaved.toFixed(1)}%)`;
 
-        return { eBefore, eAfter, eSaved, pctSaved, costBefore, costAfter, costSaved, co2Before, co2After, co2Saved };
-        }
+      document.getElementById("simTblBeforeCost").textContent = `Rp ${Math.round(s.costBefore).toLocaleString("id-ID")}`;
+      document.getElementById("simTblAfterCost").textContent = `Rp ${Math.round(s.costAfter).toLocaleString("id-ID")}`;
+      document.getElementById("simTblSavedCost").textContent = `Rp ${Math.round(s.costSaved).toLocaleString("id-ID")}`;
 
-        function renderEcoVolt() {
-        const state = loadState();
-        state.simReduksiJam = Math.min(100, Math.max(0, parseFloat(document.getElementById("simReduksiJam").value || "0")));
-        state.simPenggantianDaya = Math.min(100, Math.max(0, parseFloat(document.getElementById("simPenggantianDaya").value || "0")));
-        saveState(state);
+      document.getElementById("simTblBeforeCo2").textContent = `${s.co2Before.toFixed(2)} kg`;
+      document.getElementById("simTblAfterCo2").textContent = `${s.co2After.toFixed(2)} kg`;
+      document.getElementById("simTblSavedCo2").textContent = `${s.co2Saved.toFixed(2)} kg`;
 
-        const s = computeEcoVolt(state);
-        document.getElementById("simTblBeforeKwh").textContent = `${s.eBefore.toFixed(2)} kWh`;
-        document.getElementById("simTblAfterKwh").textContent = `${s.eAfter.toFixed(2)} kWh`;
-        document.getElementById("simTblSavedKwh").textContent = `${s.eSaved.toFixed(2)} kWh (${s.pctSaved.toFixed(1)}%)`;
-
-        document.getElementById("simTblBeforeCost").textContent = `Rp ${Math.round(s.costBefore).toLocaleString("id-ID")}`;
-        document.getElementById("simTblAfterCost").textContent = `Rp ${Math.round(s.costAfter).toLocaleString("id-ID")}`;
-        document.getElementById("simTblSavedCost").textContent = `Rp ${Math.round(s.costSaved).toLocaleString("id-ID")}`;
-
-        document.getElementById("simTblBeforeCo2").textContent = `${s.co2Before.toFixed(2)} kg`;
-        document.getElementById("simTblAfterCo2").textContent = `${s.co2After.toFixed(2)} kg`;
-        document.getElementById("simTblSavedCo2").textContent = `${s.co2Saved.toFixed(2)} kg`;
-
-        const recList = document.getElementById("ecoRecommendations");
-        recList.innerHTML = "";
-        if (!state.devices.length) {
+      const recList = document.getElementById("ecoRecommendations");
+      recList.innerHTML = "";
+      if (!state.devices.length) {
         recList.innerHTML = `<li>Belum ada data perangkat (default: 0). Tambahkan perangkat di WattWise untuk rekomendasi otomatis.</li>`;
-        } else {
+      } else {
         const sorted = [...state.devices].sort(
-        (a, b) => calcDevice(b, state.tarifListrik).eBulan - calcDevice(a, state.tarifListrik).eBulan
+          (a, b) => calcDevice(b, state.tarifListrik).eBulan - calcDevice(a, state.tarifListrik).eBulan
         );
         sorted.slice(0, 3).forEach((d) => {
-        const m = calcDevice(d, state.tarifListrik);
-        recList.innerHTML += `<li><strong>${d.nama}</strong> (${m.eBulan.toFixed(2)} kWh/bln): Kurangi durasi dari ${d.jamPerHari} jam/hari atau evaluasi penggantian daya dari ${d.dayaWatt} W.</li>`;
+          const m = calcDevice(d, state.tarifListrik);
+          recList.innerHTML += `<li><strong>${d.nama}</strong> (${m.eBulan.toFixed(2)} kWh/bln): Kurangi durasi dari ${d.jamPerHari} jam/hari atau evaluasi penggantian daya dari ${d.dayaWatt} W.</li>`;
         });
-        }
-        }
+      }
+    }
 
-        function renderReports() {
-        const state = loadState();
-        const period = document.getElementById("reportPeriod").value || "bulanan";
-        const factor = period === "harian" ? 1 / 30 : 1;
-        const eco = computeEcoVolt(state);
+    function renderReports() {
+      const state = loadState();
+      const period = document.getElementById("reportPeriod").value || "bulanan";
+      const factor = period === "harian" ? 1 / 30 : 1;
+      const eco = computeEcoVolt(state);
 
-        let totalEnergy = 0;
-        let totalCost = 0;
-        const tbody = document.getElementById("reportTableBody");
-        tbody.innerHTML = "";
+      let totalEnergy = 0;
+      let totalCost = 0;
+      const tbody = document.getElementById("reportTableBody");
+      tbody.innerHTML = "";
 
-        if (!state.devices.length) {
+      if (!state.devices.length) {
         tbody.innerHTML = `<tr><td colspan="6" style="color:var(--text-muted);">Belum ada data laporan (default: 0).</td></tr>`;
-        } else {
+      } else {
         state.devices.forEach((d) => {
-        const m = calcDevice(d, state.tarifListrik);
-        const ePeriod = m.eBulan * factor;
-        const cPeriod = m.biayaBulan * factor;
-        const co2Period = ePeriod * state.faktorEmisi;
-        totalEnergy += ePeriod;
-        totalCost += cPeriod;
-        tbody.innerHTML += `
-        <tr>
-        <td>${d.id}</td>
-        <td>${d.nama}</td>
-        <td>${d.kategori}</td>
-        <td>${ePeriod.toFixed(2)}</td>
-        <td>Rp ${Math.round(cPeriod).toLocaleString("id-ID")}</td>
-        <td>${co2Period.toFixed(2)}</td>
-        </tr>
-        `;
+          const m = calcDevice(d, state.tarifListrik);
+          const ePeriod = m.eBulan * factor;
+          const cPeriod = m.biayaBulan * factor;
+          const co2Period = ePeriod * state.faktorEmisi;
+          totalEnergy += ePeriod;
+          totalCost += cPeriod;
+          tbody.innerHTML += `
+            <tr>
+              <td>${d.id}</td>
+              <td>${d.nama}</td>
+              <td>${d.kategori}</td>
+              <td>${ePeriod.toFixed(2)}</td>
+              <td>Rp ${Math.round(cPeriod).toLocaleString("id-ID")}</td>
+              <td>${co2Period.toFixed(2)}</td>
+            </tr>
+          `;
         });
-        }
+      }
 
-        const maintCost = state.maintenances.reduce((sum, item) => sum + Number(item.biaya || 0), 0);
-        document.getElementById("repEnergyVal").textContent = `${totalEnergy.toFixed(2)} kWh`;
-        document.getElementById("repCostVal").textContent = `Rp ${Math.round(totalCost).toLocaleString("id-ID")}`;
-        document.getElementById("repMaintCostVal").textContent = `Rp ${Math.round(maintCost).toLocaleString("id-ID")}`;
-        document.getElementById("repOptVal").textContent = `${(eco.eSaved * factor).toFixed(2)} kWh`;
-        }
+      const maintCost = state.maintenances.reduce((sum, item) => sum + Number(item.biaya || 0), 0);
+      document.getElementById("repEnergyVal").textContent = `${totalEnergy.toFixed(2)} kWh`;
+      document.getElementById("repCostVal").textContent = `Rp ${Math.round(totalCost).toLocaleString("id-ID")}`;
+      document.getElementById("repMaintCostVal").textContent = `Rp ${Math.round(maintCost).toLocaleString("id-ID")}`;
+      document.getElementById("repOptVal").textContent = `${(eco.eSaved * factor).toFixed(2)} kWh`;
+    }
 
-        function saveSettings(e) {
-        e.preventDefault();
-        const state = loadState();
-        state.tarifListrik = Math.max(0, parseFloat(document.getElementById("setTarif").value || "0"));
-        state.targetKwh = Math.max(0, parseFloat(document.getElementById("setTarget").value || "0"));
-        state.faktorEmisi = Math.max(0, parseFloat(document.getElementById("setEmisi").value || "0"));
-        saveState(state);
-        renderAll();
-        showToast("Pengaturan disimpan");
-        }
+    function saveSettings(e) {
+      e.preventDefault();
+      const state = loadState();
+      state.tarifListrik = Math.max(0, parseFloat(document.getElementById("setTarif").value || "0"));
+      state.targetKwh = Math.max(0, parseFloat(document.getElementById("setTarget").value || "0"));
+      state.faktorEmisi = Math.max(0, parseFloat(document.getElementById("setEmisi").value || "0"));
+      saveState(state);
+      renderAll();
+      showToast("Pengaturan disimpan");
+    }
 
-        function resetProfileToZero() {
-        const fresh = defaultState();
-        saveState(fresh);
-        cancelEditDevice();
-        clearPreview();
-        document.getElementById("simReduksiJam").value = "0";
-        document.getElementById("simPenggantianDaya").value = "0";
-        renderAll();
-        showToast("Semua parameter direset ke 0");
-        }
+    function resetProfileToZero() {
+      const fresh = defaultState();
+      saveState(fresh);
+      cancelEditDevice();
+      clearPreview();
+      document.getElementById("simReduksiJam").value = "0";
+      document.getElementById("simPenggantianDaya").value = "0";
+      renderAll();
+      showToast("Semua parameter direset ke 0");
+    }
 
-        function exportCSV(type) {
-        const state = loadState();
-        let csv = "";
-        let file = "";
-
-        if (type === "peralatan") {
+    function exportCSV(type) {
+      const state = loadState();
+      let csv = "";
+      let file = "";
+      if (type === "peralatan") {
         file = `peralatan_${currentProfile}.csv`;
         csv = "id,nama,kategori,jumlah_unit,daya_watt,jam_per_hari,e_hari_kwh,e_bulan_kwh,biaya_bulan_rp\n";
         state.devices.forEach((d) => {
-        const m = calcDevice(d, state.tarifListrik);
-        const nSafe = String(d.nama).replace(/,/g, ";");
-        const kSafe = String(d.kategori).replace(/,/g, ";");
-        csv += `${d.id},${nSafe},${kSafe},${d.jumlahUnit},${d.dayaWatt},${d.jamPerHari},${m.eHari.toFixed(2)},${m.eBulan.toFixed(2)},${Math.round(m.biayaBulan)}\n`;
+          const m = calcDevice(d, state.tarifListrik);
+          const nSafe = String(d.nama).replace(/,/g, ";");
+          const kSafe = String(d.kategori).replace(/,/g, ";");
+          csv += `${d.id},${nSafe},${kSafe},${d.jumlahUnit},${d.dayaWatt},${d.jamPerHari},${m.eHari.toFixed(2)},${m.eBulan.toFixed(2)},${Math.round(m.biayaBulan)}\n`;
         });
-        } else {
+      } else {
         file = `pemeliharaan_${currentProfile}.csv`;
         csv = "id_jadwal,id_alat,nama_alat,jenis,biaya_rp,tanggal_terakhir,tanggal_berikutnya,status\n";
         state.maintenances.forEach((m) => {
-        const nSafe = String(m.namaAlat).replace(/,/g, ";");
-        const jSafe = String(m.jenis).replace(/,/g, ";");
-        csv += `${m.idJadwal},${m.idAlat},${nSafe},${jSafe},${m.biaya},${m.tanggalTerakhir},${m.tanggalBerikutnya},${m.status}\n`;
+          const nSafe = String(m.namaAlat).replace(/,/g, ";");
+          const jSafe = String(m.jenis).replace(/,/g, ";");
+          csv += `${m.idJadwal},${m.idAlat},${nSafe},${jSafe},${m.biaya},${m.tanggalTerakhir},${m.tanggalBerikutnya},${m.status}\n`;
         });
-        }
+      }
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = file;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast(`Mengunduh ${file}`);
+    }
 
-        const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement("a");
-        a.href = url;
-        a.download = file;
-        a.click();
-        URL.revokeObjectURL(url);
-        showToast(`Mengunduh ${file}`);
-        }
-
-        function exportExcel() {
-        if (typeof XLSX === "undefined") {
+    function exportExcel() {
+      if (typeof XLSX === "undefined") {
         exportCSV("peralatan");
         return;
-        }
-        const state = loadState();
-        const devRows = state.devices.map((d) => {
+      }
+      const state = loadState();
+      const devRows = state.devices.map((d) => {
         const m = calcDevice(d, state.tarifListrik);
         return {
-        ID: d.id,
-        Nama: d.nama,
-        Kategori: d.kategori,
-        Unit: d.jumlahUnit,
-        Daya_W: d.dayaWatt,
-        Jam_Hari: d.jamPerHari,
-        E_Hari_kWh: Number(m.eHari.toFixed(2)),
-        E_Bulan_kWh: Number(m.eBulan.toFixed(2)),
-        Biaya_Bulan_Rp: Math.round(m.biayaBulan)
+          ID: d.id,
+          Nama: d.nama,
+          Kategori: d.kategori,
+          Unit: d.jumlahUnit,
+          Daya_W: d.dayaWatt,
+          Jam_Hari: d.jamPerHari,
+          E_Hari_kWh: Number(m.eHari.toFixed(2)),
+          E_Bulan_kWh: Number(m.eBulan.toFixed(2)),
+          Biaya_Bulan_Rp: Math.round(m.biayaBulan)
         };
-        });
-        const wb = XLSX.utils.book_new();
-        const ws1 = XLSX.utils.json_to_sheet(devRows.length ? devRows : [{ ID: 0, Nama: "0", Kategori: "0", Unit: 0, Daya_W: 0, Jam_Hari: 0, E_Hari_kWh: 0, E_Bulan_kWh: 0, Biaya_Bulan_Rp: 0 }]);
-        const ws2 = XLSX.utils.json_to_sheet(state.maintenances.length ? state.maintenances : [{ idJadwal: 0, idAlat: 0, namaAlat: "0", jenis: "0", biaya: 0, status: "0" }]);
-        XLSX.utils.book_append_sheet(wb, ws1, "WattWise");
-        XLSX.utils.book_append_sheet(wb, ws2, "ElektroCare");
-        XLSX.writeFile(wb, `EcoWatt_${currentProfile}.xlsx`);
-        showToast(`Mengunduh EcoWatt_${currentProfile}.xlsx`);
-        }
+      });
+      const wb = XLSX.utils.book_new();
+      const ws1 = XLSX.utils.json_to_sheet(
+        devRows.length
+          ? devRows
+          : [{ ID: 0, Nama: "0", Kategori: "0", Unit: 0, Daya_W: 0, Jam_Hari: 0, E_Hari_kWh: 0, E_Bulan_kWh: 0, Biaya_Bulan_Rp: 0 }]
+      );
+      const ws2 = XLSX.utils.json_to_sheet(
+        state.maintenances.length
+          ? state.maintenances
+          : [{ idJadwal: 0, idAlat: 0, namaAlat: "0", jenis: "0", biaya: 0, status: "0" }]
+      );
+      XLSX.utils.book_append_sheet(wb, ws1, "WattWise");
+      XLSX.utils.book_append_sheet(wb, ws2, "ElektroCare");
+      XLSX.writeFile(wb, `EcoWatt_${currentProfile}.xlsx`);
+      showToast(`Mengunduh EcoWatt_${currentProfile}.xlsx`);
+    }
 
-        function backupJSON() {
-        const state = loadState();
-        const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement("a");
-        a.href = url;
-        a.download = `ecowatt_backup_${currentProfile}.json`;
-        a.click();
-        URL.revokeObjectURL(url);
-        showToast("Backup JSON diunduh");
-        }
+    function backupJSON() {
+      const state = loadState();
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `ecowatt_backup_${currentProfile}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast("Backup JSON diunduh");
+    }
 
-        function restoreJSON(e) {
-        const file = e.target.files[0];
-        if (!file) return;
-        const reader = new FileReader();
-        reader.onload = function (evt) {
+    function restoreJSON(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function (evt) {
         try {
-        const p = JSON.parse(evt.target.result);
-        const clean = {
-        tarifListrik: Number(p.tarifListrik ?? 0),
-        targetKwh: Number(p.targetKwh ?? 0),
-        faktorEmisi: Number(p.faktorEmisi ?? 0),
-        simReduksiJam: Number(p.simReduksiJam ?? 0),
-        simPenggantianDaya: Number(p.simPenggantianDaya ?? 0),
-        devices: Array.isArray(p.devices) ? p.devices : [],
-        maintenances: Array.isArray(p.maintenances) ? p.maintenances : []
-        };
-        saveState(clean);
-        renderAll();
-        showToast("Backup JSON berhasil dipulihkan");
+          const p = JSON.parse(evt.target.result);
+          const clean = {
+            tarifListrik: Number(p.tarifListrik ?? 0),
+            targetKwh: Number(p.targetKwh ?? 0),
+            faktorEmisi: Number(p.faktorEmisi ?? 0),
+            simReduksiJam: Number(p.simReduksiJam ?? 0),
+            simPenggantianDaya: Number(p.simPenggantianDaya ?? 0),
+            devices: Array.isArray(p.devices) ? p.devices : [],
+            maintenances: Array.isArray(p.maintenances) ? p.maintenances : []
+          };
+          saveState(clean);
+          renderAll();
+          showToast("Backup JSON berhasil dipulihkan");
         } catch {
-        showToast("File JSON tidak valid");
+          showToast("File JSON tidak valid");
         }
-        };
-        reader.readAsText(file);
-        e.target.value = "";
-        }
+      };
+      reader.readAsText(file);
+      e.target.value = "";
+    }
 
-        function drawFallbackBarChart(canvasId, labels, values, colors) {
-        const canvas = document.getElementById(canvasId);
-        if (!canvas) return;
-        const ctx = canvas.getContext("2d");
-        const w = (canvas.width = canvas.clientWidth || 420);
-        const h = (canvas.height = canvas.clientHeight || 235);
+    function drawFallbackBarChart(canvasId, labels, values, colors) {
+      const canvas = document.getElementById(canvasId);
+      if (!canvas) return;
+      const ctx = canvas.getContext("2d");
+      const w = (canvas.width = canvas.clientWidth || 420);
+      const h = (canvas.height = canvas.clientHeight || 235);
+      ctx.fillStyle = "#060b19";
+      ctx.fillRect(0, 0, w, h);
 
-        ctx.fillStyle = "#060b19";
-        ctx.fillRect(0, 0, w, h);
+      const padL = 42, padR = 16, padT = 20, padB = 34;
+      const plotW = w - padL - padR;
+      const plotH = h - padT - padB;
+      const maxVal = Math.max(1, ...values);
 
-        const padL = 42, padR = 16, padT = 20, padB = 34;
-        const plotW = w - padL - padR;
-        const plotH = h - padT - padB;
-        const maxVal = Math.max(1, ...values);
-
-        ctx.strokeStyle = "rgba(148, 163, 184, 0.16)";
-        ctx.lineWidth = 1;
-        for (let i = 0; i <= 4; i++) {
+      ctx.strokeStyle = "rgba(148, 163, 184, 0.16)";
+      ctx.lineWidth = 1;
+      for (let i = 0; i <= 4; i++) {
         const y = padT + (plotH * i) / 4;
         ctx.beginPath();
         ctx.moveTo(padL, y);
@@ -1580,262 +1525,261 @@
         ctx.font = "11px Segoe UI, sans-serif";
         ctx.textAlign = "right";
         ctx.fillText(tickVal, padL - 6, y + 4);
-        }
+      }
 
-        const count = labels.length || 1;
-        const slotW = plotW / count;
-        const barW = Math.min(48, slotW * 0.55);
+      const count = labels.length || 1;
+      const slotW = plotW / count;
+      const barW = Math.min(48, slotW * 0.55);
 
-        labels.forEach((lbl, idx) => {
+      labels.forEach((lbl, idx) => {
         const val = Number(values[idx] || 0);
         const barH = (val / maxVal) * plotH;
         const x = padL + idx * slotW + (slotW - barW) / 2;
         const y = padT + plotH - barH;
-
         ctx.fillStyle = colors[idx % colors.length];
         ctx.fillRect(x, y, barW, Math.max(2, barH));
 
         ctx.fillStyle = "#cbd5e1";
         ctx.font = "11px Segoe UI, sans-serif";
         ctx.textAlign = "center";
-        const shortLbl = String(lbl).length > 10 ? String(lbl).slice(0, 9) + "…" : String(lbl);
+        const shortLbl = String(lbl).length > 10 ? String(lbl).slice(0, 9) + "..." : String(lbl);
         ctx.fillText(shortLbl, x + barW / 2, h - 12);
-        });
-        }
+      });
+    }
 
-        function renderCharts(state, eDaily, eMonthly) {
-        const labels = state.devices.length ? state.devices.map((d) => d.nama) : ["0"];
-        const vals = state.devices.length
+    function renderCharts(state, eDaily, eMonthly) {
+      const labels = state.devices.length ? state.devices.map((d) => d.nama) : ["0"];
+      const vals = state.devices.length
         ? state.devices.map((d) => Number(calcDevice(d, state.tarifListrik).eBulan.toFixed(2)))
         : [0];
 
-        if (typeof Chart === "undefined") {
+      if (typeof Chart === "undefined") {
         drawFallbackBarChart("chartDeviceBar", labels, vals, ["#00b8ff", "#00ff88"]);
         drawFallbackBarChart(
-        "chartPeriodTarget",
-        ["Harian", "Bulanan", "Target"],
-        [Number(eDaily.toFixed(2)), Number(eMonthly.toFixed(2)), Number(state.targetKwh || 0)],
-        ["#00b8ff", "#00ff88", "#fbbf24"]
+          "chartPeriodTarget",
+          ["Harian", "Bulanan", "Target"],
+          [Number(eDaily.toFixed(2)), Number(eMonthly.toFixed(2)), Number(state.targetKwh || 0)],
+          ["#00b8ff", "#00ff88", "#fbbf24"]
         );
         return;
-        }
+      }
 
-        if (chartDeviceInstance) chartDeviceInstance.destroy();
-        chartDeviceInstance = new Chart(document.getElementById("chartDeviceBar"), {
+      if (chartDeviceInstance) chartDeviceInstance.destroy();
+      chartDeviceInstance = new Chart(document.getElementById("chartDeviceBar"), {
         type: "bar",
         data: {
-        labels,
-        datasets: [{
-        label: "kWh / Bulan",
-        data: vals,
-        backgroundColor: "rgba(0, 184, 255, 0.55)",
-        borderColor: "#00ff88",
-        borderWidth: 1.5,
-        borderRadius: 6
-        }]
+          labels,
+          datasets: [{
+            label: "kWh / Bulan",
+            data: vals,
+            backgroundColor: "rgba(0, 184, 255, 0.55)",
+            borderColor: "#00ff88",
+            borderWidth: 1.5,
+            borderRadius: 6
+          }]
         },
         options: {
-        responsive: true,
-        maintainAspectRatio: false,
-        plugins: { legend: { labels: { color: "#cbd5e1" } } },
-        scales: {
-        x: { ticks: { color: "#94a3b8" }, grid: { color: "rgba(148,163,184,0.1)" } },
-        y: { ticks: { color: "#94a3b8" }, grid: { color: "rgba(148,163,184,0.1)" }, beginAtZero: true }
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { labels: { color: "#cbd5e1" } } },
+          scales: {
+            x: { ticks: { color: "#94a3b8" }, grid: { color: "rgba(148,163,184,0.1)" } },
+            y: { ticks: { color: "#94a3b8" }, grid: { color: "rgba(148,163,184,0.1)" }, beginAtZero: true }
+          }
         }
-        }
-        });
+      });
 
-        if (chartPeriodInstance) chartPeriodInstance.destroy();
-        chartPeriodInstance = new Chart(document.getElementById("chartPeriodTarget"), {
+      if (chartPeriodInstance) chartPeriodInstance.destroy();
+      chartPeriodInstance = new Chart(document.getElementById("chartPeriodTarget"), {
         type: "bar",
         data: {
-        labels: ["Harian (kWh)", "Bulanan (kWh)", "Target (kWh)"],
-        datasets: [{
-        label: "Energi (kWh)",
-        data: [Number(eDaily.toFixed(2)), Number(eMonthly.toFixed(2)), Number(state.targetKwh || 0)],
-        backgroundColor: ["rgba(0, 184, 255, 0.55)", "rgba(0, 255, 136, 0.55)", "rgba(251, 191, 36, 0.55)"],
-        borderColor: ["#00b8ff", "#00ff88", "#fbbf24"],
-        borderWidth: 1.5,
-        borderRadius: 6
-        }]
+          labels: ["Harian (kWh)", "Bulanan (kWh)", "Target (kWh)"],
+          datasets: [{
+            label: "Energi (kWh)",
+            data: [Number(eDaily.toFixed(2)), Number(eMonthly.toFixed(2)), Number(state.targetKwh || 0)],
+            backgroundColor: ["rgba(0, 184, 255, 0.55)", "rgba(0, 255, 136, 0.55)", "rgba(251, 191, 36, 0.55)"],
+            borderColor: ["#00b8ff", "#00ff88", "#fbbf24"],
+            borderWidth: 1.5,
+            borderRadius: 6
+          }]
         },
         options: {
-        responsive: true,
-        maintainAspectRatio: false,
-        plugins: { legend: { labels: { color: "#cbd5e1" } } },
-        scales: {
-        x: { ticks: { color: "#94a3b8" }, grid: { color: "rgba(148,163,184,0.1)" } },
-        y: { ticks: { color: "#94a3b8" }, grid: { color: "rgba(148,163,184,0.1)" }, beginAtZero: true }
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { labels: { color: "#cbd5e1" } } },
+          scales: {
+            x: { ticks: { color: "#94a3b8" }, grid: { color: "rgba(148,163,184,0.1)" } },
+            y: { ticks: { color: "#94a3b8" }, grid: { color: "rgba(148,163,184,0.1)" }, beginAtZero: true }
+          }
         }
-        }
-        });
-        }
+      });
+    }
 
-        function renderAll() {
-        const state = loadState();
-        const eco = computeEcoVolt(state);
+    function renderAll() {
+      const state = loadState();
+      const eco = computeEcoVolt(state);
+      let eDaily = 0;
+      let eMonthly = 0;
+      let totalCost = 0;
+      let topDev = { nama: "0", eBulan: 0 };
 
-        let eDaily = 0;
-        let eMonthly = 0;
-        let totalCost = 0;
-        let topDev = { nama: "0", eBulan: 0 };
-
-        state.devices.forEach((d) => {
+      state.devices.forEach((d) => {
         const m = calcDevice(d, state.tarifListrik);
         eDaily += m.eHari;
         eMonthly += m.eBulan;
         totalCost += m.biayaBulan;
         if (m.eBulan > topDev.eBulan) {
-        topDev = { nama: d.nama, eBulan: m.eBulan };
+          topDev = { nama: d.nama, eBulan: m.eBulan };
         }
-        });
+      });
 
-        document.getElementById("kpiDevices").textContent = `${state.devices.length} perangkat`;
-        document.getElementById("kpiDailyKwh").textContent = `${eDaily.toFixed(2)} kWh/hr`;
-        document.getElementById("kpiMonthlyKwh").textContent = `${eMonthly.toFixed(2)} kWh/bln`;
-        document.getElementById("kpiCost").textContent = `Rp ${Math.round(totalCost).toLocaleString("id-ID")}`;
-        document.getElementById("kpiSavings").textContent = `${eco.eSaved.toFixed(2)} kWh`;
-        document.getElementById("kpiTopDevice").textContent =
+      document.getElementById("kpiDevices").textContent = `${state.devices.length} perangkat`;
+      document.getElementById("kpiDailyKwh").textContent = `${eDaily.toFixed(2)} kWh/hr`;
+      document.getElementById("kpiMonthlyKwh").textContent = `${eMonthly.toFixed(2)} kWh/bln`;
+      document.getElementById("kpiCost").textContent = `Rp ${Math.round(totalCost).toLocaleString("id-ID")}`;
+      document.getElementById("kpiSavings").textContent = `${eco.eSaved.toFixed(2)} kWh`;
+      document.getElementById("kpiTopDevice").textContent =
         topDev.eBulan > 0 ? `${topDev.nama} (${topDev.eBulan.toFixed(1)} kWh)` : "0";
 
-        const achPct = state.targetKwh > 0 ? Math.min(999, (eMonthly / state.targetKwh) * 100) : 0;
-        document.getElementById("wattTargetInfo").textContent =
+      const achPct = state.targetKwh > 0 ? Math.min(999, (eMonthly / state.targetKwh) * 100) : 0;
+      document.getElementById("wattTargetInfo").textContent =
         `Target: ${Number(state.targetKwh).toFixed(1)} kWh (Pencapaian: ${achPct.toFixed(1)}%)`;
 
-        document.getElementById("setTarif").value = state.tarifListrik;
-        document.getElementById("setTarget").value = state.targetKwh;
-        document.getElementById("setEmisi").value = state.faktorEmisi;
-        document.getElementById("simReduksiJam").value = state.simReduksiJam;
-        document.getElementById("simPenggantianDaya").value = state.simPenggantianDaya;
+      document.getElementById("setTarif").value = state.tarifListrik;
+      document.getElementById("setTarget").value = state.targetKwh;
+      document.getElementById("setEmisi").value = state.faktorEmisi;
+      document.getElementById("simReduksiJam").value = state.simReduksiJam;
+      document.getElementById("simPenggantianDaya").value = state.simPenggantianDaya;
 
-        const catSel = document.getElementById("filterCategory");
-        const prevCat = catSel.value || "ALL";
-        const cats = [...new Set(state.devices.map((d) => d.kategori).filter(Boolean))];
-        catSel.innerHTML = `<option value="ALL">Semua Kategori</option>`;
-        cats.forEach((c) => {
+      const catSel = document.getElementById("filterCategory");
+      const prevCat = catSel.value || "ALL";
+      const cats = [...new Set(state.devices.map((d) => d.kategori).filter(Boolean))];
+      catSel.innerHTML = `<option value="ALL">Semua Kategori</option>`;
+      cats.forEach((c) => {
         const opt = document.createElement("option");
         opt.value = c;
         opt.textContent = c;
         if (c === prevCat) opt.selected = true;
         catSel.appendChild(opt);
-        });
+      });
 
-        const mDevSel = document.getElementById("maintDeviceSelect");
-        mDevSel.innerHTML = `<option value="0">0 (Umum / Belum Terikat)</option>`;
-        state.devices.forEach((d) => {
+      const mDevSel = document.getElementById("maintDeviceSelect");
+      mDevSel.innerHTML = `<option value="0">0 (Umum / Belum Terikat)</option>`;
+      state.devices.forEach((d) => {
         const opt = document.createElement("option");
         opt.value = d.id;
         opt.textContent = `${d.id} - ${d.nama}`;
         mDevSel.appendChild(opt);
-        });
+      });
 
-        const q = (document.getElementById("searchDevice").value || "").toLowerCase().trim();
-        const selectedCat = catSel.value;
-        const filteredDevices = state.devices.filter((d) => {
+      const q = (document.getElementById("searchDevice").value || "").toLowerCase().trim();
+      const selectedCat = catSel.value;
+      const filteredDevices = state.devices.filter((d) => {
         const matchQ = !q || String(d.nama).toLowerCase().includes(q) || String(d.kategori).toLowerCase().includes(q);
         const matchC = selectedCat === "ALL" || d.kategori === selectedCat;
         return matchQ && matchC;
-        });
+      });
 
-        const devBody = document.getElementById("deviceTableBody");
-        devBody.innerHTML = "";
-        if (!filteredDevices.length) {
+      const devBody = document.getElementById("deviceTableBody");
+      devBody.innerHTML = "";
+      if (!filteredDevices.length) {
         devBody.innerHTML = `<tr><td colspan="11" style="color:var(--text-muted);">Belum ada perangkat terdaftar (default: 0).</td></tr>`;
-        } else {
+      } else {
         filteredDevices.forEach((d) => {
-        const m = calcDevice(d, state.tarifListrik);
-        devBody.innerHTML += `
-        <tr>
-        <td>${d.id}</td>
-        <td>${d.nama}</td>
-        <td>${d.kategori}</td>
-        <td>${d.jumlahUnit}</td>
-        <td>${Number(d.dayaWatt).toFixed(1)}</td>
-        <td>${Number(d.jamPerHari).toFixed(1)}</td>
-        <td>${m.pTotal.toFixed(1)}</td>
-        <td>${m.eHari.toFixed(2)}</td>
-        <td>${m.eBulan.toFixed(2)}</td>
-        <td>Rp ${Math.round(m.biayaBulan).toLocaleString("id-ID")}</td>
-        <td style="white-space:nowrap;">
-        <button type="button" class="btn btn-blue" onclick="startEditDevice(${d.id})">Edit</button>
-        <button type="button" class="btn btn-danger" onclick="deleteDevice(${d.id})">Hapus</button>
-        </td>
-        </tr>
-        `;
+          const m = calcDevice(d, state.tarifListrik);
+          devBody.innerHTML += `
+            <tr>
+              <td>${d.id}</td>
+              <td>${d.nama}</td>
+              <td>${d.kategori}</td>
+              <td>${d.jumlahUnit}</td>
+              <td>${Number(d.dayaWatt).toFixed(1)}</td>
+              <td>${Number(d.jamPerHari).toFixed(1)}</td>
+              <td>${m.pTotal.toFixed(1)}</td>
+              <td>${m.eHari.toFixed(2)}</td>
+              <td>${m.eBulan.toFixed(2)}</td>
+              <td>Rp ${Math.round(m.biayaBulan).toLocaleString("id-ID")}</td>
+              <td style="white-space:nowrap;">
+                <button type="button" class="btn btn-blue" onclick="startEditDevice(${d.id})">Edit</button>
+                <button type="button" class="btn btn-danger" onclick="deleteDevice(${d.id})">Hapus</button>
+              </td>
+            </tr>
+          `;
         });
-        }
+      }
 
-        const maintBody = document.getElementById("maintTableBody");
-        maintBody.innerHTML = "";
-        if (!state.maintenances.length) {
+      const maintBody = document.getElementById("maintTableBody");
+      maintBody.innerHTML = "";
+      if (!state.maintenances.length) {
         maintBody.innerHTML = `<tr><td colspan="9" style="color:var(--text-muted);">Belum ada jadwal pemeliharaan (default: 0).</td></tr>`;
-        } else {
+      } else {
         state.maintenances.forEach((m) => {
-        let pClass = "pill-zero";
-        if (m.status === "Completed") pClass = "pill-ok";
-        else if (m.status === "Scheduled") pClass = "pill-sched";
-        else if (m.status === "Due Soon" || m.status === "Overdue") pClass = "pill-alert";
+          let pClass = "pill-zero";
+          if (m.status === "Completed") pClass = "pill-ok";
+          else if (m.status === "Scheduled") pClass = "pill-sched";
+          else if (m.status === "Due Soon" || m.status === "Overdue") pClass = "pill-alert";
 
-        maintBody.innerHTML += `
-        <tr>
-        <td>${m.idJadwal}</td>
-        <td>${m.idAlat}</td>
-        <td>${m.namaAlat}</td>
-        <td>${m.jenis}</td>
-        <td>Rp ${Math.round(Number(m.biaya || 0)).toLocaleString("id-ID")}</td>
-        <td>${m.tanggalTerakhir}</td>
-        <td>${m.tanggalBerikutnya}</td>
-        <td><span class="pill ${pClass}">${m.status}</span></td>
-        <td style="white-space:nowrap;">
-        <select onchange="updateMaintenanceStatus(${m.idJadwal}, this.value)">
-        <option value="0" ${m.status === "0" ? "selected" : ""}>0</option>
-        <option value="Scheduled" ${m.status === "Scheduled" ? "selected" : ""}>Scheduled</option>
-        <option value="Due Soon" ${m.status === "Due Soon" ? "selected" : ""}>Due Soon</option>
-        <option value="Overdue" ${m.status === "Overdue" ? "selected" : ""}>Overdue</option>
-        <option value="Completed" ${m.status === "Completed" ? "selected" : ""}>Completed</option>
-        </select>
-        <button type="button" class="btn btn-danger" onclick="deleteMaintenance(${m.idJadwal})">Hapus</button>
-        </td>
-        </tr>
-        `;
+          maintBody.innerHTML += `
+            <tr>
+              <td>${m.idJadwal}</td>
+              <td>${m.idAlat}</td>
+              <td>${m.namaAlat}</td>
+              <td>${m.jenis}</td>
+              <td>Rp ${Math.round(Number(m.biaya || 0)).toLocaleString("id-ID")}</td>
+              <td>${m.tanggalTerakhir}</td>
+              <td>${m.tanggalBerikutnya}</td>
+              <td><span class="pill ${pClass}">${m.status}</span></td>
+              <td style="white-space:nowrap;">
+                <select onchange="updateMaintenanceStatus(${m.idJadwal}, this.value)">
+                  <option value="0" ${m.status === "0" ? "selected" : ""}>0</option>
+                  <option value="Scheduled" ${m.status === "Scheduled" ? "selected" : ""}>Scheduled</option>
+                  <option value="Due Soon" ${m.status === "Due Soon" ? "selected" : ""}>Due Soon</option>
+                  <option value="Overdue" ${m.status === "Overdue" ? "selected" : ""}>Overdue</option>
+                  <option value="Completed" ${m.status === "Completed" ? "selected" : ""}>Completed</option>
+                </select>
+                <button type="button" class="btn btn-danger" onclick="deleteMaintenance(${m.idJadwal})">Hapus</button>
+              </td>
+            </tr>
+          `;
         });
-        }
+      }
 
-        const maintList = document.getElementById("dashMaintList");
-        const notifList = document.getElementById("dashNotifList");
-        maintList.innerHTML = "";
-        notifList.innerHTML = "";
+      const maintList = document.getElementById("dashMaintList");
+      const notifList = document.getElementById("dashNotifList");
+      maintList.innerHTML = "";
+      notifList.innerHTML = "";
 
-        const upcoming = state.maintenances.filter((m) => m.status !== "Completed");
-        if (!upcoming.length) {
+      const upcoming = state.maintenances.filter((m) => m.status !== "Completed");
+      if (!upcoming.length) {
         maintList.innerHTML = `<li>Jadwal maintenance aktif: 0 (semua default 0 atau Completed).</li>`;
-        } else {
+      } else {
         upcoming.slice(0, 4).forEach((m) => {
-        maintList.innerHTML += `<li><strong>${m.namaAlat}</strong> — Status: ${m.status} | Berikutnya: ${m.tanggalBerikutnya}</li>`;
+          maintList.innerHTML += `<li><strong>${m.namaAlat}</strong> — Status: ${m.status} | Berikutnya: ${m.tanggalBerikutnya}</li>`;
         });
-        }
+      }
 
-        const urgent = state.maintenances.filter((m) => m.status === "Due Soon" || m.status === "Overdue");
-        if (!urgent.length) {
-        notifList.innerHTML = `<li>Notifikasi pemeliharaan mendesak: 0 unit. Tarif aktif: Rp ${Number(state.tarifListrik).toFixed(2)}/kWh.</li>`;
-        } else {
+      const urgent = state.maintenances.filter((m) => m.status === "Due Soon" || m.status === "Overdue");
+      if (!urgent.length) {
+        notifList.innerHTML = `<li>Notifikasi pemeliharaan mendesak: 0 unit. Tarif aktif: Rp ${Number(state.tarifListrik).toLocaleString("id-ID")}/kWh.</li>`;
+      } else {
         urgent.forEach((m) => {
-        notifList.innerHTML += `<li><strong style="color:var(--warn);">[${m.status}]</strong> ${m.namaAlat} (${m.jenis}) — Jadwal: ${m.tanggalBerikutnya}.</li>`;
+          notifList.innerHTML += `<li><strong style="color:var(--warn);">[${m.status}]</strong> ${m.namaAlat} (${m.jenis}) - Jadwal: ${m.tanggalBerikutnya}.</li>`;
         });
-        }
+      }
 
-        renderCharts(state, eDaily, eMonthly);
-        renderEcoVolt();
-        renderReports();
-        }
+      renderCharts(state, eDaily, eMonthly);
+      renderEcoVolt();
+      renderReports();
+    }
 
-        (function init() {
-        const list = getProfiles();
-        currentProfile = list[0] || "0";
-        loadState(currentProfile);
-        renderProfileSelect();
-        renderAll();
-        })();
-    </script>
+    (function init() {
+      const list = getProfiles();
+      currentProfile = list[0] || "0";
+      loadState(currentProfile);
+      renderProfileSelect();
+      renderAll();
+    })();
+  </script>
 </body>
 </html>
+Rangkuman Perbaikan yang Sudah 
